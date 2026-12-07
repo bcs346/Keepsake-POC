@@ -1,0 +1,1459 @@
+{
+ "$schema": "https://github.com/Azure/data-api-builder/releases/download/v2.0.8/dab.draft.schema.json",
+ "data-source": {
+  "database-type": "mssql",
+  "connection-string": "@env('MSSQL_CONNECTION_STRING')",
+  "options": {
+   "set-session-context": false
+  }
+ },
+ "runtime": {
+  "rest": {
+   "enabled": true,
+   "path": "/api",
+   "request-body-strict": true
+  },
+  "graphql": {
+   "enabled": false
+  },
+  "mcp": {
+   "enabled": true,
+   "path": "/mcp",
+   "dml-tools": {
+    "describe-entities": true,
+    "read-records": true,
+    "create-record": false,
+    "update-record": false,
+    "delete-record": false,
+    "execute-entity": false
+   }
+  },
+  "host": {
+   "mode": "production",
+   "cors": {
+    "origins": [],
+    "allow-credentials": false
+   },
+   "authentication": {
+    "provider": "AppService"
+   }
+  },
+  "pagination": {
+   "default-page-size": 500,
+   "max-page-size": 2000
+  }
+ },
+ "entities": {
+  "v_cohort_cos_explorer": {
+   "source": {
+    "object": "dbo.v_cohort_cos_explorer",
+    "type": "view"
+   },
+   "description": "Claim tier. One row per costed SKU with every cohort dimension (licensed, magic, COO, material, price/unit band, photo attributes) and additive $ measures. Rules: aggregate ratios as SUM/SUM; COS points = $ / SUM(whsl_rev) x 100; $1.3228M per COP point.",
+   "fields": [
+    {
+     "name": "base_sku",
+     "description": "Canonical 7-char SKU (3 letters + 4 digits, e.g. QXR8002). Unique only within a season year.",
+     "primary-key": true
+    },
+    {
+     "name": "carryover_flag",
+     "description": "1 when the same base SKU had units in the prior season year."
+    },
+    {
+     "name": "category",
+     "description": "Sales category / sub-category from the sales files (~68% of SKU-years). Use for category COS."
+    },
+    {
+     "name": "coo",
+     "description": "Country of origin (tracker, falling back to PLM)."
+    },
+    {
+     "name": "cop_dollars",
+     "description": "Cost of product $ = landed x units. Numerator of COS % ex-tariff."
+    },
+    {
+     "name": "cost_plus_tariff",
+     "description": "cop_dollars + tariff_amt, $."
+    },
+    {
+     "name": "dev_path",
+     "description": "PLM product development path."
+    },
+    {
+     "name": "feature_group",
+     "description": "Features text or 'Unknown'."
+    },
+    {
+     "name": "fixed_landed",
+     "description": "fixed_total x 1.0515 freight, $."
+    },
+    {
+     "name": "licensed_flag",
+     "description": "1 licensed, 0 not (line sheet / PLM, falling back to sales pillar). 100% coverage 2025-26."
+    },
+    {
+     "name": "magic_flag",
+     "description": "1 when features indicate magic (light/sound/motion...), 0 'Not Required'. Source of truth for magic."
+    },
+    {
+     "name": "material",
+     "description": "PLM basic material (plastic, porcelain, metal, fabric...). ~67% coverage."
+    },
+    {
+     "name": "photo_confidence",
+     "description": "From photo_sku_year.confidence: model confidence 0-1 (mean 0.87)."
+    },
+    {
+     "name": "photo_deco_color_count",
+     "description": "From photo_sku_year.deco_color_count: distinct deco colors band 1-3, 4-6, 7-10, 11+. Tracks paint-mask $."
+    },
+    {
+     "name": "photo_deco_techniques",
+     "description": "From photo_sku_year.deco_techniques: comma list (mold_in_color, spray, masked_detail, tampo_print, decal, glitter, metallic_foil, wash_antique, flocking, clear_part)."
+    },
+    {
+     "name": "photo_display_readability",
+     "description": "From photo_sku_year.display_readability: 1-5 silhouette legibility at tree distance (displayworthiness proxy)."
+    },
+    {
+     "name": "photo_form_factor",
+     "description": "From photo_sku_year.form_factor: ball_round, flat_disc, figural_character, figural_object_vehicle, scene_diorama, frame_photo, miniature, multi_piece_set, accessory."
+    },
+    {
+     "name": "photo_magic_visible",
+     "description": "From photo_sku_year.magic_visible_any: 1 if any magic cue visible."
+    },
+    {
+     "name": "photo_part_count_est",
+     "description": "From photo_sku_year.part_count_est: separately molded parts band 1, 2-3, 4-6, 7+. Tracks mold $."
+    },
+    {
+     "name": "photo_silhouette_complexity",
+     "description": "From photo_sku_year.silhouette_complexity: 1 closed simple shape .. 5 many protrusions/thin parts."
+    },
+    {
+     "name": "photo_story_moment",
+     "description": "From photo_sku_year.story_moment: icon_only, character_portrait, iconic_scene, tradition_milestone, humor, personalization."
+    },
+    {
+     "name": "price_band",
+     "description": "MSRP band: <$15, $15-20, $20-30, $30-40, $40-60, $60+."
+    },
+    {
+     "name": "season_complete",
+     "description": "1 = full season (2025), 0 = in progress (2026). Don't compare ST across without saying so."
+    },
+    {
+     "name": "season_year",
+     "description": "Sell/season year (2025, 2026, 2027). Always join on base_sku AND season_year.",
+     "primary-key": true
+    },
+    {
+     "name": "st_pct",
+     "description": "Sell-through % = units_sold / units_shipped (fraction). 2026 is partial (through 10/24)."
+    },
+    {
+     "name": "tariff_amt",
+     "description": "Tariff $ to pay for the SKU-year."
+    },
+    {
+     "name": "thumb_256",
+     "description": "Blob path in container 'thumbs' of the 256 px WebP thumbnail (display only)."
+    },
+    {
+     "name": "unit_band",
+     "description": "Booked units band: <5K, 5-10K, 10-20K, 20-40K, 40K+ (none = no units)."
+    },
+    {
+     "name": "units",
+     "description": "Booked wholesale units (tracker). In v_fixed_cost_amortization 2027 rows = latest synced quantity."
+    },
+    {
+     "name": "units_shipped",
+     "description": "Retail units shipped to stores (Gold Crown comp)."
+    },
+    {
+     "name": "units_sold",
+     "description": "Retail units sold season-to-date."
+    },
+    {
+     "name": "variable_landed",
+     "description": "var_cost x units x freight, $."
+    },
+    {
+     "name": "whsl_rev",
+     "description": "Wholesale revenue, $ = wholesale x units (booked). Denominator of COS %."
+    }
+   ],
+   "permissions": [
+    {
+     "role": "anonymous",
+     "actions": [
+      {
+       "action": "read"
+      }
+     ]
+    }
+   ],
+   "rest": {
+    "enabled": true
+   },
+   "graphql": {
+    "enabled": false
+   }
+  },
+  "v_coo_vendor_compare": {
+   "source": {
+    "object": "dbo.v_coo_vendor_compare",
+    "type": "view"
+   },
+   "description": "Claim tier. Like-for-like sourcing comparison per SKU: COO, supplier code, variable vs fixed COS, tariff. Rules: aggregate ratios as SUM/SUM; COS points = $ / SUM(whsl_rev) x 100; $1.3228M per COP point.",
+   "fields": [
+    {
+     "name": "base_sku",
+     "description": "Canonical 7-char SKU (3 letters + 4 digits, e.g. QXR8002). Unique only within a season year.",
+     "primary-key": true
+    },
+    {
+     "name": "coo",
+     "description": "Country of origin (tracker, falling back to PLM)."
+    },
+    {
+     "name": "cos_ex_tariff",
+     "description": "Row-level COS % ex-tariff (fraction). Aggregate as SUM(cop_dollars)/SUM(whsl_rev), never AVG."
+    },
+    {
+     "name": "cos_incl_tariff",
+     "description": "Row-level COS % incl. tariff (fraction). Aggregate as SUM(cost_plus_tariff)/SUM(whsl_rev)."
+    },
+    {
+     "name": "feature_group",
+     "description": "Features text or 'Unknown'."
+    },
+    {
+     "name": "fixed_cos",
+     "description": "Per-unit variable / fixed cost incl. freight over wholesale (fraction)."
+    },
+    {
+     "name": "fixed_pp",
+     "description": "Fixed cost per piece = fixed_total / units, $."
+    },
+    {
+     "name": "landed",
+     "description": "Landed cost per unit ex-tariff = (var_cost + fixed_pp) x freight_rate, $."
+    },
+    {
+     "name": "licensed_flag",
+     "description": "1 licensed, 0 not (line sheet / PLM, falling back to sales pillar). 100% coverage 2025-26."
+    },
+    {
+     "name": "magic_flag",
+     "description": "1 when features indicate magic (light/sound/motion...), 0 'Not Required'. Source of truth for magic."
+    },
+    {
+     "name": "material",
+     "description": "PLM basic material (plastic, porcelain, metal, fabric...). ~67% coverage."
+    },
+    {
+     "name": "price_band",
+     "description": "MSRP band: <$15, $15-20, $20-30, $30-40, $40-60, $60+."
+    },
+    {
+     "name": "season_year",
+     "description": "Sell/season year (2025, 2026, 2027). Always join on base_sku AND season_year.",
+     "primary-key": true
+    },
+    {
+     "name": "sourcing_config",
+     "description": "PLM sourcing configuration name (vendor setup)."
+    },
+    {
+     "name": "supplier_code",
+     "description": "Supplier code (2025 sales file only; 22 codes). NULL for 2026."
+    },
+    {
+     "name": "tariff_pct",
+     "description": "Tariff rate (fraction)."
+    },
+    {
+     "name": "units",
+     "description": "Booked wholesale units (tracker). In v_fixed_cost_amortization 2027 rows = latest synced quantity."
+    },
+    {
+     "name": "var_cost",
+     "description": "Variable product cost per unit (best cost, excludes fixed), $."
+    },
+    {
+     "name": "variable_cos",
+     "description": "Per-unit variable / fixed cost incl. freight over wholesale (fraction)."
+    },
+    {
+     "name": "whsl_rev",
+     "description": "Wholesale revenue, $ = wholesale x units (booked). Denominator of COS %."
+    }
+   ],
+   "permissions": [
+    {
+     "role": "anonymous",
+     "actions": [
+      {
+       "action": "read"
+      }
+     ]
+    }
+   ],
+   "rest": {
+    "enabled": true
+   },
+   "graphql": {
+    "enabled": false
+   }
+  },
+  "v_deco_build_explorer": {
+   "source": {
+    "object": "dbo.v_deco_build_explorer",
+    "type": "view"
+   },
+   "description": "Claim tier (12/02). One row per costed SKU-year (2025-26, has_units = 1) with booked $ from the trackers plus the build spec from the H.K. deco-steps log (latest quote: vendor, deco steps, injection parts, assembly, per-step rate, itemized quote lines scaled to booked units) and PLM size / fixed cost by type. For deco-step, vendor-rate, build-complexity and size cohorts; filter has_deco_quote = 1 / has_plm_line = 1 when using quote or PLM measures. Rules: aggregate ratios as SUM/SUM; COS points = $ / SUM(whsl_rev) x 100; $1.3228M per COP point.",
+   "fields": [
+    {
+     "name": "assy_landed",
+     "description": "Quoted assembly labor $ per piece x booked units x freight, $."
+    },
+    {
+     "name": "assy_step_units",
+     "description": "assy_steps x booked units (denominator for assembly $ per step; Sizer measure assy_per_step)."
+    },
+    {
+     "name": "assy_steps",
+     "description": "Assembly steps per piece."
+    },
+    {
+     "name": "base_sku",
+     "description": "Canonical 7-char SKU (3 letters + 4 digits, e.g. QXR8002). Unique only within a season year.",
+     "primary-key": true
+    },
+    {
+     "name": "carryover_flag",
+     "description": "1 when the same base SKU had units in the prior season year."
+    },
+    {
+     "name": "category",
+     "description": "Sales category / sub-category from the sales files (~68% of SKU-years). Use for category COS."
+    },
+    {
+     "name": "components_landed",
+     "description": "Quoted components + PCBA + PCBA assembly $ per piece x booked units x freight, $ (NULL without a quote)."
+    },
+    {
+     "name": "coo",
+     "description": "Country of origin (tracker, falling back to PLM)."
+    },
+    {
+     "name": "cop_dollars",
+     "description": "Cost of product $ = landed x units. Numerator of COS % ex-tariff."
+    },
+    {
+     "name": "deco_labor_landed",
+     "description": "Quoted deco labor $ per piece x booked units x freight, $."
+    },
+    {
+     "name": "deco_landed",
+     "description": "Quoted deco $ per piece x booked units x freight, $ (quote rate, booked volume; rule D1)."
+    },
+    {
+     "name": "deco_rate",
+     "description": "All-in deco $ per step on the quote (paint + labor). Flat per vendor; a vendor tariff, not a complexity measure."
+    },
+    {
+     "name": "deco_step_units",
+     "description": "deco_steps x booked units (denominator for deco $ per step)."
+    },
+    {
+     "name": "deco_steps",
+     "description": "Total deco steps per piece on the latest quote."
+    },
+    {
+     "name": "deco_steps_nonstd",
+     "description": "Non-standard deco steps per piece."
+    },
+    {
+     "name": "dev_path",
+     "description": "PLM product development path."
+    },
+    {
+     "name": "feature_group",
+     "description": "Features text or 'Unknown'."
+    },
+    {
+     "name": "fixed_landed",
+     "description": "fixed_total x 1.0515 freight, $."
+    },
+    {
+     "name": "fx_mold_handling_landed",
+     "description": "PLM fixed cost by type (Ellie's consolidation, fact_plm_line) x freight, $."
+    },
+    {
+     "name": "fx_mold_landed",
+     "description": "PLM fixed cost by type (Ellie's consolidation, fact_plm_line) x freight, $."
+    },
+    {
+     "name": "fx_other_landed",
+     "description": "PLM fixed_other + fixed_unslotted (the part beyond the 4 PLM slots) x freight, $."
+    },
+    {
+     "name": "fx_paint_mask_landed",
+     "description": "PLM fixed cost by type (Ellie's consolidation, fact_plm_line) x freight, $."
+    },
+    {
+     "name": "fx_sample_landed",
+     "description": "PLM fixed cost by type (Ellie's consolidation, fact_plm_line) x freight, $."
+    },
+    {
+     "name": "fx_working_model_landed",
+     "description": "PLM fixed cost by type (Ellie's consolidation, fact_plm_line) x freight, $."
+    },
+    {
+     "name": "has_deco_quote",
+     "description": "1 when the SKU-year has a latest quote in fact_deco_quote (~83% of 2025 / ~78% of 2026 revenue). Quote-based measures are NULL otherwise; the Sizer adds has_deco_quote = 1 to both groups for quote measures."
+    },
+    {
+     "name": "has_plm_line",
+     "description": "1 when the SKU-year is on the PLM line sheet (fact_plm_line, line-sheet year)."
+    },
+    {
+     "name": "licensed_flag",
+     "description": "1 licensed, 0 not (line sheet / PLM, falling back to sales pillar). 100% coverage 2025-26."
+    },
+    {
+     "name": "magic_flag",
+     "description": "1 when features indicate magic (light/sound/motion...), 0 'Not Required'. Source of truth for magic."
+    },
+    {
+     "name": "material",
+     "description": "PLM basic material (plastic, porcelain, metal, fabric...). ~67% coverage."
+    },
+    {
+     "name": "molding_landed",
+     "description": "Quoted resin + molding + trimming $ per piece x booked units x freight, $ (NULL without a quote)."
+    },
+    {
+     "name": "n_injection_parts",
+     "description": "Injection-molded parts per piece (build complexity)."
+    },
+    {
+     "name": "n_molds",
+     "description": "Molds quoted."
+    },
+    {
+     "name": "ohp_pct",
+     "description": "Vendor overhead and profit on total basic cost (fraction)."
+    },
+    {
+     "name": "p_series",
+     "description": "1 when the sales file flags the SKU as part of a series (dim_sku_attribute), else 0."
+    },
+    {
+     "name": "paint_landed",
+     "description": "Quoted paint $ per piece x booked units x freight, $."
+    },
+    {
+     "name": "part_units",
+     "description": "n_injection_parts x booked units."
+    },
+    {
+     "name": "parts_band",
+     "description": "n_injection_parts band: <6, 6-10, 11-15, 16-20, 21+."
+    },
+    {
+     "name": "photo_form_factor",
+     "description": "From photo_sku_year.form_factor: ball_round, flat_disc, figural_character, figural_object_vehicle, scene_diorama, frame_photo, miniature, multi_piece_set, accessory."
+    },
+    {
+     "name": "price_band",
+     "description": "MSRP band: <$15, $15-20, $20-30, $30-40, $40-60, $60+."
+    },
+    {
+     "name": "price_band_hk",
+     "description": "H.K.'s retail price band label from the deco log (Hallmark's KPI chart bands)."
+    },
+    {
+     "name": "quote_basic_landed",
+     "description": "Quoted total basic cost (before OH & profit) x booked units x freight, $ (denominator for the OH&P markup; Sizer measure ohp_rate)."
+    },
+    {
+     "name": "quote_ohp_landed",
+     "description": "Quoted overhead and profit $ per piece (vendor unit cost - total basic) x booked units x freight, $."
+    },
+    {
+     "name": "quote_pkg_landed",
+     "description": "Quoted packaging $ per piece x booked units x freight, $."
+    },
+    {
+     "name": "quote_ties_booked",
+     "description": "1 when quoted unit cost + packaging is within 10% of the tracker var_cost; 0 when the quote and booked cost diverge."
+    },
+    {
+     "name": "quote_var_landed",
+     "description": "Quoted vendor unit cost + packaging x booked units x freight, $ (compare with variable_landed: quote vs booked)."
+    },
+    {
+     "name": "season_complete",
+     "description": "1 = full season (2025), 0 = in progress (2026). Don't compare ST across without saying so."
+    },
+    {
+     "name": "season_year",
+     "description": "Sell/season year (2025, 2026, 2027). Always join on base_sku AND season_year.",
+     "primary-key": true
+    },
+    {
+     "name": "st_pct",
+     "description": "Sell-through % = units_sold / units_shipped (fraction). 2026 is partial (through 10/24)."
+    },
+    {
+     "name": "step_band",
+     "description": "deco_steps band: <30, 30-39, 40-49, 50-64, 65-79, 80-119, 120+."
+    },
+    {
+     "name": "unit_band",
+     "description": "Booked units band: <5K, 5-10K, 10-20K, 20-40K, 40K+ (none = no units)."
+    },
+    {
+     "name": "units",
+     "description": "Booked wholesale units (tracker). In v_fixed_cost_amortization 2027 rows = latest synced quantity."
+    },
+    {
+     "name": "units_shipped",
+     "description": "Retail units shipped to stores (Gold Crown comp)."
+    },
+    {
+     "name": "units_sold",
+     "description": "Retail units sold season-to-date."
+    },
+    {
+     "name": "variable_landed",
+     "description": "var_cost x units x freight, $."
+    },
+    {
+     "name": "vendor",
+     "description": "Quoting vendor from the deco-steps log (Mona = Sri Lanka, Forward Freeland = Thailand, Jetta / Apex / Minimax / Success = China, Right Source = Vietnam + China, Handsome / Wan Ho = Indonesia)."
+    },
+    {
+     "name": "vendor_code",
+     "description": "Vendor code (= fact_sales_season.supplier_code: MN, FF, JT, AP, MM, SUC, RS, HS, WH)."
+    },
+    {
+     "name": "volume_band",
+     "description": "volume_in3 band: <8, 8-15, 15-30, 30-60, 60+."
+    },
+    {
+     "name": "volume_in3",
+     "description": "PLM product volume (W x H x D, in3). NULL when any dimension is outside 0.1-12.5 in (a few rows are in mm)."
+    },
+    {
+     "name": "weight_oz",
+     "description": "PLM net weight, oz (NULL when 0 or missing)."
+    },
+    {
+     "name": "whsl_rev",
+     "description": "Wholesale revenue, $ = wholesale x units (booked). Denominator of COS %."
+    }
+   ],
+   "permissions": [
+    {
+     "role": "anonymous",
+     "actions": [
+      {
+       "action": "read"
+      }
+     ]
+    }
+   ],
+   "rest": {
+    "enabled": true
+   },
+   "graphql": {
+    "enabled": false
+   }
+  },
+  "v_fixed_cost_amortization": {
+   "source": {
+    "object": "dbo.v_fixed_cost_amortization",
+    "type": "view"
+   },
+   "description": "Claim tier. Fixed-cost load per SKU incl. 2027 (msrp x 0.5 revenue proxy): fixed per piece, share of landed, unit band, component split, exposure if qty -10%. Rules: aggregate ratios as SUM/SUM; COS points = $ / SUM(whsl_rev) x 100; $1.3228M per COP point.",
+   "fields": [
+    {
+     "name": "base_sku",
+     "description": "Canonical 7-char SKU (3 letters + 4 digits, e.g. QXR8002). Unique only within a season year.",
+     "primary-key": true
+    },
+    {
+     "name": "carryover_flag",
+     "description": "1 when the same base SKU had units in the prior season year."
+    },
+    {
+     "name": "coo",
+     "description": "Country of origin (tracker, falling back to PLM)."
+    },
+    {
+     "name": "cos_ex_tariff",
+     "description": "Row-level COS % ex-tariff (fraction). Aggregate as SUM(cop_dollars)/SUM(whsl_rev), never AVG."
+    },
+    {
+     "name": "design_desc",
+     "description": "Product description / name."
+    },
+    {
+     "name": "dev_path",
+     "description": "PLM product development path."
+    },
+    {
+     "name": "exposure_if_qty_cut_10pct",
+     "description": "Extra fixed $ per unit-load if quantity fell 10%: fixed_landed x (1/0.9 - 1)."
+    },
+    {
+     "name": "feature_group",
+     "description": "Features text or 'Unknown'."
+    },
+    {
+     "name": "fixed_cos_share",
+     "description": "Fixed landed $ / wholesale revenue (fraction = COS points / 100)."
+    },
+    {
+     "name": "fixed_landed",
+     "description": "fixed_total x 1.0515 freight, $."
+    },
+    {
+     "name": "fixed_pp",
+     "description": "Fixed cost per piece = fixed_total / units, $."
+    },
+    {
+     "name": "fixed_share_landed",
+     "description": "Fixed per piece incl. freight / landed per unit (fraction)."
+    },
+    {
+     "name": "fixed_total",
+     "description": "Total one-time fixed cost for the SKU-year (tooling, masks, samples), $. Not per unit."
+    },
+    {
+     "name": "fx_mold",
+     "description": "Fixed-cost component $ (from fact_fixed_cost_component)."
+    },
+    {
+     "name": "fx_mold_handling",
+     "description": "Fixed-cost component $ (from fact_fixed_cost_component)."
+    },
+    {
+     "name": "fx_other",
+     "description": "Fixed-cost component $ (from fact_fixed_cost_component)."
+    },
+    {
+     "name": "fx_paint_mask",
+     "description": "Fixed-cost component $ (from fact_fixed_cost_component)."
+    },
+    {
+     "name": "fx_sample",
+     "description": "Fixed-cost component $ (from fact_fixed_cost_component)."
+    },
+    {
+     "name": "fx_working_model",
+     "description": "Fixed-cost component $ (from fact_fixed_cost_component)."
+    },
+    {
+     "name": "landed",
+     "description": "Landed cost per unit ex-tariff = (var_cost + fixed_pp) x freight_rate, $."
+    },
+    {
+     "name": "licensed_flag",
+     "description": "1 licensed, 0 not (line sheet / PLM, falling back to sales pillar). 100% coverage 2025-26."
+    },
+    {
+     "name": "magic_flag",
+     "description": "1 when features indicate magic (light/sound/motion...), 0 'Not Required'. Source of truth for magic."
+    },
+    {
+     "name": "material",
+     "description": "PLM basic material (plastic, porcelain, metal, fabric...). ~67% coverage."
+    },
+    {
+     "name": "revenue_basis",
+     "description": "'tracker' (booked) or 'msrp_x_0.5_proxy' (2027)."
+    },
+    {
+     "name": "season_year",
+     "description": "Sell/season year (2025, 2026, 2027). Always join on base_sku AND season_year.",
+     "primary-key": true
+    },
+    {
+     "name": "source_file",
+     "description": "Hallmark workbook the row came from (lineage)."
+    },
+    {
+     "name": "unit_band",
+     "description": "Booked units band: <5K, 5-10K, 10-20K, 20-40K, 40K+ (none = no units)."
+    },
+    {
+     "name": "units",
+     "description": "Booked wholesale units (tracker). In v_fixed_cost_amortization 2027 rows = latest synced quantity."
+    },
+    {
+     "name": "whsl_rev",
+     "description": "Wholesale revenue, $ = wholesale x units (booked). Denominator of COS %."
+    }
+   ],
+   "permissions": [
+    {
+     "role": "anonymous",
+     "actions": [
+      {
+       "action": "read"
+      }
+     ]
+    }
+   ],
+   "rest": {
+    "enabled": true
+   },
+   "graphql": {
+    "enabled": false
+   }
+  },
+  "v_qty_change_exposure": {
+   "source": {
+    "object": "dbo.v_qty_change_exposure",
+    "type": "view"
+   },
+   "description": "Claim tier. 2027 quantity change vs cost sheet and its fixed-cost exposure (reproduces R1 $863,691 / 165 SKUs); pre-cost gate flag (R2). Rules: aggregate ratios as SUM/SUM; COS points = $ / SUM(whsl_rev) x 100; $1.3228M per COP point.",
+   "fields": [
+    {
+     "name": "actual_landed_cos",
+     "description": "Actual landed COS (fraction)."
+    },
+    {
+     "name": "base_sku",
+     "description": "Canonical 7-char SKU (3 letters + 4 digits, e.g. QXR8002). Unique only within a season year.",
+     "primary-key": true
+    },
+    {
+     "name": "coo",
+     "description": "Country of origin (tracker, falling back to PLM)."
+    },
+    {
+     "name": "creative_status",
+     "description": "2027 creative / sourcing status at snapshot."
+    },
+    {
+     "name": "design_desc",
+     "description": "Product description / name."
+    },
+    {
+     "name": "exposure_fixed_amortization",
+     "description": "Pure fixed-cost amortization effect: fixed_total x (1 - qty_latest/qty_cost_sheet) x 1.0515."
+    },
+    {
+     "name": "exposure_landed_diff_total",
+     "description": "= landed_diff_total; sum where qty_drop_gt10_flag = 1 is R1."
+    },
+    {
+     "name": "feature_group",
+     "description": "Features text or 'Unknown'."
+    },
+    {
+     "name": "fixed_total",
+     "description": "Total one-time fixed cost for the SKU-year (tooling, masks, samples), $. Not per unit."
+    },
+    {
+     "name": "fob_actual",
+     "description": "Actual FOB per unit (calculated), $."
+    },
+    {
+     "name": "fob_plm",
+     "description": "PLM FOB cost per unit, $ (2027 table: FOB per PLM cost sheet)."
+    },
+    {
+     "name": "landed_actual",
+     "description": "Actual landed per unit (calculated), $."
+    },
+    {
+     "name": "landed_plm",
+     "description": "Landed per unit at the PLM cost sheet, $."
+    },
+    {
+     "name": "licensed_flag",
+     "description": "1 licensed, 0 not (line sheet / PLM, falling back to sales pillar). 100% coverage 2025-26."
+    },
+    {
+     "name": "magic_flag",
+     "description": "1 when features indicate magic (light/sound/motion...), 0 'Not Required'. Source of truth for magic."
+    },
+    {
+     "name": "ml_cost_impact",
+     "description": "Estimated model-line cost impact, $ (workbook)."
+    },
+    {
+     "name": "msrp",
+     "description": "Retail price (MSRP), $."
+    },
+    {
+     "name": "pre_cost",
+     "description": "Per-unit cost at each gate excluding freight/fixed, $ (2027 table: target and pre-cost per unit)."
+    },
+    {
+     "name": "pre_cost_over_target_flag",
+     "description": "1 when pre_cost > 0 and pre_cost > target_cost (R2 = 94)."
+    },
+    {
+     "name": "qty_band",
+     "description": "Workbook quantity-change band label."
+    },
+    {
+     "name": "qty_change",
+     "description": "qty_latest - qty_cost_sheet."
+    },
+    {
+     "name": "qty_change_pct",
+     "description": "Quantity change % vs cost sheet (fraction; -0.10 = 10% cut)."
+    },
+    {
+     "name": "qty_cost_sheet",
+     "description": "Quantity assumed on the cost sheet (initial planning assumption)."
+    },
+    {
+     "name": "qty_drop_gt10_flag",
+     "description": "1 when qty_change_pct < -0.10."
+    },
+    {
+     "name": "qty_latest",
+     "description": "Latest synced 2027 quantity (colorway)."
+    },
+    {
+     "name": "season_year",
+     "description": "Sell/season year (2025, 2026, 2027). Always join on base_sku AND season_year.",
+     "primary-key": true
+    },
+    {
+     "name": "snapshot",
+     "description": "Date of the data snapshot this row came from (ETL run / source as-of)."
+    },
+    {
+     "name": "source_file",
+     "description": "Hallmark workbook the row came from (lineage)."
+    },
+    {
+     "name": "sourcing_status",
+     "description": "2027 creative / sourcing status at snapshot."
+    },
+    {
+     "name": "target_cos",
+     "description": "Target COS % (fraction)."
+    },
+    {
+     "name": "target_cost",
+     "description": "Per-unit cost at each gate excluding freight/fixed, $ (2027 table: target and pre-cost per unit)."
+    },
+    {
+     "name": "up_to_80_flag",
+     "description": "1 when the SKU is in the set driving 80% of positive exposure."
+    },
+    {
+     "name": "var_cost",
+     "description": "Variable product cost per unit (best cost, excludes fixed), $."
+    }
+   ],
+   "permissions": [
+    {
+     "role": "anonymous",
+     "actions": [
+      {
+       "action": "read"
+      }
+     ]
+    }
+   ],
+   "rest": {
+    "enabled": true
+   },
+   "graphql": {
+    "enabled": false
+   }
+  },
+  "v_sell_through_by_attribute": {
+   "source": {
+    "object": "dbo.v_sell_through_by_attribute",
+    "type": "view"
+   },
+   "description": "Claim tier. Sell-through and productivity per SKU with pillar flags, cost, unit band and photo attributes, for cohort comparisons. Rules: aggregate ratios as SUM/SUM; COS points = $ / SUM(whsl_rev) x 100; $1.3228M per COP point.",
+   "fields": [
+    {
+     "name": "as_of_date",
+     "description": "Sales file as-of date (2025-12-24 full season; 2026-10-24 partial)."
+    },
+    {
+     "name": "base_sku",
+     "description": "Canonical 7-char SKU (3 letters + 4 digits, e.g. QXR8002). Unique only within a season year.",
+     "primary-key": true
+    },
+    {
+     "name": "category",
+     "description": "Sales category / sub-category from the sales files (~68% of SKU-years). Use for category COS."
+    },
+    {
+     "name": "coo",
+     "description": "Country of origin (tracker, falling back to PLM)."
+    },
+    {
+     "name": "cop_dollars",
+     "description": "Cost of product $ = landed x units. Numerator of COS % ex-tariff."
+    },
+    {
+     "name": "cos_ex_tariff",
+     "description": "Row-level COS % ex-tariff (fraction). Aggregate as SUM(cop_dollars)/SUM(whsl_rev), never AVG."
+    },
+    {
+     "name": "design_desc",
+     "description": "Product description / name."
+    },
+    {
+     "name": "dollars_per_store",
+     "description": "Per-store productivity season-to-date."
+    },
+    {
+     "name": "dollars_sold",
+     "description": "Retail $ sold season-to-date."
+    },
+    {
+     "name": "feature_group",
+     "description": "Features text or 'Unknown'."
+    },
+    {
+     "name": "fixed_total",
+     "description": "Total one-time fixed cost for the SKU-year (tooling, masks, samples), $. Not per unit."
+    },
+    {
+     "name": "licensed_flag",
+     "description": "1 licensed, 0 not (line sheet / PLM, falling back to sales pillar). 100% coverage 2025-26."
+    },
+    {
+     "name": "licensor",
+     "description": "Licensor and licensed property (sales files). Flag licensed cost; never recommend dropping a property."
+    },
+    {
+     "name": "magic_flag",
+     "description": "1 when features indicate magic (light/sound/motion...), 0 'Not Required'. Source of truth for magic."
+    },
+    {
+     "name": "p_core",
+     "description": "Sales-file pillar flag 'core' (0/1)."
+    },
+    {
+     "name": "p_first_in_series",
+     "description": "Sales-file pillar flag 'first_in_series' (0/1)."
+    },
+    {
+     "name": "p_licensed",
+     "description": "Sales-file pillar flag 'licensed' (0/1)."
+    },
+    {
+     "name": "p_limited_qty",
+     "description": "Sales-file pillar flag 'limited_qty' (0/1)."
+    },
+    {
+     "name": "p_magic",
+     "description": "Sales-file pillar flag 'magic' (0/1)."
+    },
+    {
+     "name": "p_miniature",
+     "description": "Sales-file pillar flag 'miniature' (0/1)."
+    },
+    {
+     "name": "p_new_property",
+     "description": "Sales-file pillar flag 'new_property' (0/1)."
+    },
+    {
+     "name": "p_power_cord",
+     "description": "Sales-file pillar flag 'power_cord' (0/1)."
+    },
+    {
+     "name": "p_premium",
+     "description": "Sales-file pillar flag 'premium' (0/1)."
+    },
+    {
+     "name": "p_repaint",
+     "description": "Sales-file pillar flag 'repaint' (0/1)."
+    },
+    {
+     "name": "p_series",
+     "description": "Sales-file pillar flag 'series' (0/1)."
+    },
+    {
+     "name": "p_storytellers",
+     "description": "Sales-file pillar flag 'storytellers' (0/1)."
+    },
+    {
+     "name": "photo_confidence",
+     "description": "From photo_sku_year.confidence: model confidence 0-1 (mean 0.87)."
+    },
+    {
+     "name": "photo_deco_color_count",
+     "description": "From photo_sku_year.deco_color_count: distinct deco colors band 1-3, 4-6, 7-10, 11+. Tracks paint-mask $."
+    },
+    {
+     "name": "photo_deco_techniques",
+     "description": "From photo_sku_year.deco_techniques: comma list (mold_in_color, spray, masked_detail, tampo_print, decal, glitter, metallic_foil, wash_antique, flocking, clear_part)."
+    },
+    {
+     "name": "photo_display_readability",
+     "description": "From photo_sku_year.display_readability: 1-5 silhouette legibility at tree distance (displayworthiness proxy)."
+    },
+    {
+     "name": "photo_form_factor",
+     "description": "From photo_sku_year.form_factor: ball_round, flat_disc, figural_character, figural_object_vehicle, scene_diorama, frame_photo, miniature, multi_piece_set, accessory."
+    },
+    {
+     "name": "photo_magic_visible",
+     "description": "From photo_sku_year.magic_visible_any: 1 if any magic cue visible."
+    },
+    {
+     "name": "photo_part_count_est",
+     "description": "From photo_sku_year.part_count_est: separately molded parts band 1, 2-3, 4-6, 7+. Tracks mold $."
+    },
+    {
+     "name": "photo_silhouette_complexity",
+     "description": "From photo_sku_year.silhouette_complexity: 1 closed simple shape .. 5 many protrusions/thin parts."
+    },
+    {
+     "name": "photo_story_moment",
+     "description": "From photo_sku_year.story_moment: icon_only, character_portrait, iconic_scene, tradition_milestone, humor, personalization."
+    },
+    {
+     "name": "price_band",
+     "description": "MSRP band: <$15, $15-20, $20-30, $30-40, $40-60, $60+."
+    },
+    {
+     "name": "property",
+     "description": "Licensor and licensed property (sales files). Flag licensed cost; never recommend dropping a property."
+    },
+    {
+     "name": "season_complete",
+     "description": "1 = full season (2025), 0 = in progress (2026). Don't compare ST across without saying so."
+    },
+    {
+     "name": "season_year",
+     "description": "Sell/season year (2025, 2026, 2027). Always join on base_sku AND season_year.",
+     "primary-key": true
+    },
+    {
+     "name": "sites_selling",
+     "description": "Number of stores with sales / with shipments."
+    },
+    {
+     "name": "sites_shipping",
+     "description": "Number of stores with sales / with shipments."
+    },
+    {
+     "name": "source_file",
+     "description": "Hallmark workbook the row came from (lineage)."
+    },
+    {
+     "name": "st_pct",
+     "description": "Sell-through % = units_sold / units_shipped (fraction). 2026 is partial (through 10/24)."
+    },
+    {
+     "name": "sub_category",
+     "description": "Sales category / sub-category from the sales files (~68% of SKU-years). Use for category COS."
+    },
+    {
+     "name": "thumb_256",
+     "description": "Blob path in container 'thumbs' of the 256 px WebP thumbnail (display only)."
+    },
+    {
+     "name": "unit_band",
+     "description": "Booked units band: <5K, 5-10K, 10-20K, 20-40K, 40K+ (none = no units)."
+    },
+    {
+     "name": "units_booked",
+     "description": "Booked wholesale units from fact_sku_cost."
+    },
+    {
+     "name": "units_per_store",
+     "description": "Per-store productivity season-to-date."
+    },
+    {
+     "name": "units_shipped",
+     "description": "Retail units shipped to stores (Gold Crown comp)."
+    },
+    {
+     "name": "units_sold",
+     "description": "Retail units sold season-to-date."
+    },
+    {
+     "name": "whsl_rev",
+     "description": "Wholesale revenue, $ = wholesale x units (booked). Denominator of COS %."
+    }
+   ],
+   "permissions": [
+    {
+     "role": "anonymous",
+     "actions": [
+      {
+       "action": "read"
+      }
+     ]
+    }
+   ],
+   "rest": {
+    "enabled": true
+   },
+   "graphql": {
+    "enabled": false
+   }
+  },
+  "v_sku_cost_2027": {
+   "source": {
+    "object": "dbo.v_sku_cost_2027",
+    "type": "view"
+   },
+   "description": "Claim tier (12/03). One row per 2027 SKU with units on the 2027 COS Tracker (430 SKUs, $129.74M planned wholesale, 32.73% COS ex tariff): COS category, COO, unit band, units, wholesale, COP, landed fixed and variable cost, tariff and target / pre / final landed cost. Plan-stage, not booked: units are August authorized life qty. Join on base_sku + season_year (2027); attributes such as magic tier come from v_sku_magic_tier. Rules: aggregate ratios as SUM/SUM; COS points = $ / SUM(whsl_rev) x 100; $1.3228M per COP point.",
+   "fields": [
+    {
+     "name": "base_sku",
+     "description": "Canonical 7-char SKU (3 letters + 4 digits, e.g. QXR8002). Unique only within a season year.",
+     "primary-key": true
+    },
+    {
+     "name": "coo",
+     "description": "Country of origin (tracker, falling back to PLM)."
+    },
+    {
+     "name": "coo_code",
+     "description": "2-letter country of origin from coo (LK, TH, CN, VN, ID, IN)."
+    },
+    {
+     "name": "cop_dollars",
+     "description": "Cost of product $ = landed x units. Numerator of COS % ex-tariff."
+    },
+    {
+     "name": "cos_category",
+     "description": "Hallmark COS category the merchants plan by (Disney, Holiday Series, Warner Brothers, Club Membership, Vault...). Filled on the 2027 tracker (the 2025/26 trackers' column is broken, rule C1)."
+    },
+    {
+     "name": "cost_plus_tariff",
+     "description": "cop_dollars + tariff_amt, $."
+    },
+    {
+     "name": "cost_status",
+     "description": "Costing phase: FINAL COST, PRE-COST, TARGET COST / concept."
+    },
+    {
+     "name": "final_cost_landed",
+     "description": "Per-unit cost at each gate including freight and fixed cost, $ (0 = gate not reached)."
+    },
+    {
+     "name": "fixed_landed",
+     "description": "fixed_total x 1.0515 freight, $."
+    },
+    {
+     "name": "line_planning_category",
+     "description": "Line-planning category from the COS tracker."
+    },
+    {
+     "name": "merchant",
+     "description": "Merchant responsible for the SKU."
+    },
+    {
+     "name": "pre_cost_landed",
+     "description": "Per-unit cost at each gate including freight and fixed cost, $ (0 = gate not reached)."
+    },
+    {
+     "name": "price_band",
+     "description": "MSRP band: <$15, $15-20, $20-30, $30-40, $40-60, $60+."
+    },
+    {
+     "name": "season_year",
+     "description": "Sell year 2027. Join on (base_sku, season_year).",
+     "primary-key": true
+    },
+    {
+     "name": "target_cost_landed",
+     "description": "Per-unit cost at each gate including freight and fixed cost, $ (0 = gate not reached)."
+    },
+    {
+     "name": "tariff_amt",
+     "description": "Tariff $ to pay for the SKU-year."
+    },
+    {
+     "name": "unit_band",
+     "description": "Booked units band: <5K, 5-10K, 10-20K, 20-40K, 40K+ (none = no units)."
+    },
+    {
+     "name": "units",
+     "description": "Planned 2027 units (August authorized life qty, all retailers)."
+    },
+    {
+     "name": "variable_landed",
+     "description": "var_cost x units x freight, $."
+    },
+    {
+     "name": "whsl_rev",
+     "description": "Planned wholesale revenue, $ = wholesale x units."
+    }
+   ],
+   "permissions": [
+    {
+     "role": "anonymous",
+     "actions": [
+      {
+       "action": "read"
+      }
+     ]
+    }
+   ],
+   "rest": {
+    "enabled": true
+   },
+   "graphql": {
+    "enabled": false
+   }
+  },
+  "v_sku_cost_waterfall": {
+   "source": {
+    "object": "dbo.v_sku_cost_waterfall",
+    "type": "view"
+   },
+   "description": "Claim tier. Cost waterfall per SKU (2025-26, units>0): target -> pre-cost -> final -> landed -> tariff, COS ex/incl tariff, over-target flag. Rules: aggregate ratios as SUM/SUM; COS points = $ / SUM(whsl_rev) x 100; $1.3228M per COP point.",
+   "fields": [
+    {
+     "name": "base_sku",
+     "description": "Canonical 7-char SKU (3 letters + 4 digits, e.g. QXR8002). Unique only within a season year.",
+     "primary-key": true
+    },
+    {
+     "name": "brand",
+     "description": "Always 'Keepsakes'. Hallmark Ornaments (HO) is a separate brand and is not in this database."
+    },
+    {
+     "name": "category",
+     "description": "Sales category / sub-category from the sales files (~68% of SKU-years). Use for category COS."
+    },
+    {
+     "name": "coo",
+     "description": "Country of origin (tracker, falling back to PLM)."
+    },
+    {
+     "name": "cop_dollars",
+     "description": "Cost of product $ = landed x units. Numerator of COS % ex-tariff."
+    },
+    {
+     "name": "cos_ex_tariff",
+     "description": "Row-level COS % ex-tariff (fraction). Aggregate as SUM(cop_dollars)/SUM(whsl_rev), never AVG."
+    },
+    {
+     "name": "cos_incl_tariff",
+     "description": "Row-level COS % incl. tariff (fraction). Aggregate as SUM(cost_plus_tariff)/SUM(whsl_rev)."
+    },
+    {
+     "name": "cost_status",
+     "description": "Tracker cost status (e.g. final, pre-cost)."
+    },
+    {
+     "name": "design_desc",
+     "description": "Product description / name."
+    },
+    {
+     "name": "feature_group",
+     "description": "Features text or 'Unknown'."
+    },
+    {
+     "name": "final_cost_landed",
+     "description": "Per-unit cost at each gate INCLUDING freight and fixed cost, $."
+    },
+    {
+     "name": "fixed_pp",
+     "description": "Fixed cost per piece = fixed_total / units, $."
+    },
+    {
+     "name": "freight_rate",
+     "description": "Freight multiplier, 1.0515 on every row."
+    },
+    {
+     "name": "landed",
+     "description": "Landed cost per unit ex-tariff = (var_cost + fixed_pp) x freight_rate, $."
+    },
+    {
+     "name": "landed_vs_target_pp",
+     "description": "Landed minus target landed per unit, $."
+    },
+    {
+     "name": "licensed_flag",
+     "description": "1 licensed, 0 not (line sheet / PLM, falling back to sales pillar). 100% coverage 2025-26."
+    },
+    {
+     "name": "magic_flag",
+     "description": "1 when features indicate magic (light/sound/motion...), 0 'Not Required'. Source of truth for magic."
+    },
+    {
+     "name": "msrp",
+     "description": "Retail price (MSRP), $."
+    },
+    {
+     "name": "over_target_flag",
+     "description": "1 when landed > target landed."
+    },
+    {
+     "name": "pre_cost_landed",
+     "description": "Per-unit cost at each gate INCLUDING freight and fixed cost, $."
+    },
+    {
+     "name": "price_band",
+     "description": "MSRP band: <$15, $15-20, $20-30, $30-40, $40-60, $60+."
+    },
+    {
+     "name": "season_year",
+     "description": "Sell/season year (2025, 2026, 2027). Always join on base_sku AND season_year.",
+     "primary-key": true
+    },
+    {
+     "name": "snapshot",
+     "description": "Date of the data snapshot this row came from (ETL run / source as-of)."
+    },
+    {
+     "name": "source_file",
+     "description": "Hallmark workbook the row came from (lineage)."
+    },
+    {
+     "name": "target_cost_landed",
+     "description": "Per-unit cost at each gate INCLUDING freight and fixed cost, $."
+    },
+    {
+     "name": "tariff_amt",
+     "description": "Tariff $ to pay for the SKU-year."
+    },
+    {
+     "name": "tariff_pct",
+     "description": "Tariff rate (fraction)."
+    },
+    {
+     "name": "units",
+     "description": "Booked wholesale units (tracker). In v_fixed_cost_amortization 2027 rows = latest synced quantity."
+    },
+    {
+     "name": "var_cost",
+     "description": "Variable product cost per unit (best cost, excludes fixed), $."
+    },
+    {
+     "name": "wholesale",
+     "description": "Wholesale price per unit, $ (= MSRP x 0.5 in the trackers)."
+    },
+    {
+     "name": "whsl_rev",
+     "description": "Wholesale revenue, $ = wholesale x units (booked). Denominator of COS %."
+    }
+   ],
+   "permissions": [
+    {
+     "role": "anonymous",
+     "actions": [
+      {
+       "action": "read"
+      }
+     ]
+    }
+   ],
+   "rest": {
+    "enabled": true
+   },
+   "graphql": {
+    "enabled": false
+   }
+  },
+  "v_sku_magic_tier": {
+   "source": {
+    "object": "dbo.v_sku_magic_tier",
+    "type": "view"
+   },
+   "description": "Claim tier (12/03). One row per PLM SKU-year 2025-27 (that year's PLM tab, incl. carryovers; in_sell_year_scope = 1 for the 'Cleaned up' tab) with the magic / power coding: magic_tier + rank (sound / light / motion / combos / interactive / storyteller), light / sound / motion flags, storyteller and radio-link flags, power cord, power source. Join on base_sku + season_year for like-for-like magic tiers (rule MG1); covers 2027, which has no sales pillars in dim_sku_attribute. Coding never differs across a SKU's PLM rows. Rules: aggregate ratios as SUM/SUM; COS points = $ / SUM(whsl_rev) x 100; $1.3228M per COP point.",
+   "fields": [
+    {
+     "name": "base_sku",
+     "description": "Canonical 7-char SKU. Unique within a line-sheet year.",
+     "primary-key": true
+    },
+    {
+     "name": "battery_size",
+     "description": "PLM battery size."
+    },
+    {
+     "name": "features",
+     "description": "PLM features ('Not Required' = no magic; else light, sound, motion...)."
+    },
+    {
+     "name": "in_sell_year_scope",
+     "description": "1 when the SKU is on Hallmark's 'Cleaned up' tab for the year. 2025/2026: original_sell_year = season_year (drops carryovers and Amazon sell-off SKUs); 2027: all 492 rows incl. 64 carryovers (rule P2)."
+    },
+    {
+     "name": "magic_light",
+     "description": "1 when PLM Features include light / sound / motion (Light Grommet is not light)."
+    },
+    {
+     "name": "magic_motion",
+     "description": "1 when PLM Features include light / sound / motion (Light Grommet is not light)."
+    },
+    {
+     "name": "magic_sound",
+     "description": "1 when PLM Features include light / sound / motion (Light Grommet is not light)."
+    },
+    {
+     "name": "magic_tier",
+     "description": "Magic tier for like-for-like comparison (rule MG1): none / personalization / light_grommet / remote_accessory / non_tech_interactive (rank 0); light, sound, motion (1); sound+light, sound+motion, light+motion (2); sound+light+motion (3); interactive, recordable (4); storyteller, linked_interactive (5)."
+    },
+    {
+     "name": "magic_tier_rank",
+     "description": "0-5 order of magic_tier (more electronics = higher). Compare SKUs within the same tier, never 'magic vs non-magic' alone."
+    },
+    {
+     "name": "n_batteries",
+     "description": "PLM number of batteries."
+    },
+    {
+     "name": "power_cord_flag",
+     "description": "1 when PLM power source is the KPSK Power Cord."
+    },
+    {
+     "name": "power_source",
+     "description": "PLM power source."
+    },
+    {
+     "name": "radio_link_flag",
+     "description": "1 for ornaments that link to others in their collection: storyteller + linked_interactive (Haunted Mansion, Pirates: 'Add other ... Collection ornaments' to unlock combined performances). Matches Hallmark's own sales pillar 'STORYTELLERS (orn only)' on 36/36 SKU-years, which counts these collections as storytellers too."
+    },
+    {
+     "name": "season_year",
+     "description": "Line-sheet (sell) year the row is on: 2025, 2026 or 2027. Carryovers sit on the year they are sold, unlike dim_sku_year / fact_fixed_cost_component which key PLM on original_sell_year (rule P1).",
+     "primary-key": true
+    },
+    {
+     "name": "storyteller_flag",
+     "description": "1 for the Storytellers line: item story starts 'Storytellers.' or the name says Storyteller (2.4GHz radio module, $1.60 on the Pre-Cost rate card). 10 of them are coded only 'Lights and Sound' in PLM Features."
+    }
+   ],
+   "permissions": [
+    {
+     "role": "anonymous",
+     "actions": [
+      {
+       "action": "read"
+      }
+     ]
+    }
+   ],
+   "rest": {
+    "enabled": true
+   },
+   "graphql": {
+    "enabled": false
+   }
+  }
+ }
+}

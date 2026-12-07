@@ -1,0 +1,32 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": { "description": "Entra sign-in (Container Apps Easy Auth) on ca-keepsakes-app. Keyless: no client secret, so Easy Auth uses the ID-token (form_post) flow; the app registration must allow ID tokens. Easy Auth signs people in and strips client-sent X-MS-CLIENT-PRINCIPAL* headers; unauthenticated requests still reach the app (AllowAnonymous), which redirects them to sign-in, checks the pilot group and serves the admin dev key (agents/web/api/access.py). See agents/web/README.md, 'Entra sign-in'." },
+  "parameters": {
+    "clientId": { "type": "string", "defaultValue": "5d0df0c1-bccf-4820-9e5b-16be295ce88f", "metadata": { "description": "Application (client) ID of 'Keepsakes IQ Pilot (POC)' in the Hallmark tenant" } },
+    "tenantId": { "type": "string", "defaultValue": "d271cff8-4452-47ec-b61f-e20ed50d0bc7" }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.App/containerApps/authConfigs",
+      "apiVersion": "2024-03-01",
+      "name": "ca-keepsakes-app/current",
+      "properties": {
+        "platform": { "enabled": true },
+        "globalValidation": { "unauthenticatedClientAction": "AllowAnonymous" },
+        "httpSettings": { "requireHttps": true },
+        "identityProviders": {
+          "azureActiveDirectory": {
+            "enabled": true,
+            "registration": {
+              "clientId": "[parameters('clientId')]",
+              "openIdIssuer": "[concat('https://login.microsoftonline.com/', parameters('tenantId'), '/v2.0')]"
+            },
+            "validation": { "allowedAudiences": [ "[parameters('clientId')]", "[concat('api://', parameters('clientId'))]" ] }
+          }
+        },
+        "login": { "preserveUrlFragmentsForLogins": true, "cookieExpiration": { "convention": "FixedTime", "timeToExpiration": "08:00:00" } }
+      }
+    }
+  ]
+}

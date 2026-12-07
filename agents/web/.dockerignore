@@ -1,0 +1,10 @@
+tests/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+backfill_run_steps.py
+.env*
+*.md
+*.html
+!static/*.html
+!requirements*.txt

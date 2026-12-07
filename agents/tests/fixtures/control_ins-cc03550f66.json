@@ -1,0 +1,136 @@
+{
+ "title": "Licensed $20-30 figures cost an estimated $322K/yr more to make in Sri Lanka than Thailand",
+ "claim": "In 2026, 47 licensed, non-magic plastic character and vehicle ornaments at $20-30 made in Sri Lanka averaged about $2.53 variable cost per unit landed, against $2.13 for 37 like-for-like Thailand SKUs at similar wholesale price. That comes to an estimated $322K (0.24 COS pts, tracker COS ex-tariff, $1.32M/pt). This is a recurring per-unit gap, separate from the published $302K tooling gap on licensed sculpts. For new 2028 licensed concepts, sourcing should dual-quote the Sri Lanka supplier and Forward Freeland before allocation. Existing licensed programs would move no earlier than 2029, once the licensor has approved the factory.",
+ "lever": "vendor_country",
+ "action": {
+  "type": "resource_vendor",
+  "description": "For new 2028 licensed $20-30 plastic figures, get quotes from both the Sri Lanka and Thailand suppliers on the same quote form, and choose on the quote where the licensor already approves the Thailand factory. The design, paint spec and price stay the same, and production still waits for final design approval. Thailand SKUs in this group sell as well as Sri Lanka's. No property or series is dropped. Don't move it all: the 2026 Sri Lanka group is about 851K units, which would raise the Thailand supplier's plastic volume by about two-thirds. Start with the biggest quote gaps and keep Sri Lanka as the second source.",
+  "summary": "Get matching quotes from both suppliers for new 2028 licensed figures."
+ },
+ "evidence": [
+  {
+   "kind": "sql",
+   "ref": "v_cohort_cos_explorer LK vs TH, magic_flag=0, Plastic%, licensed $20-30: 2025 LK $2.41 vs TH $2.22, 2026 $2.55 vs $2.11 variable/unit; wholesale/unit $12.7-12.9 vs $12.4-12.7",
+   "note": ""
+  },
+  {
+   "kind": "python",
+   "ref": "np.csv: licensed $20-30 figural by part count: 2-3 $2.00 vs $1.85, 4-6 $2.44 vs $2.03, 7+ $2.56 vs $2.31; 81% LK above TH median; across 2025-26 the gap is $581K, $483K after removing the top 3 LK",
+   "note": ""
+  },
+  {
+   "kind": "sql",
+   "ref": "fact_vendor_quote FF Thailand (sample, V1): licensed QXD6797 vendor_unit_cost $2.05 at 61 deco steps @ $0.0165, OH&P 15%; QXD6927 $1.52 at 42 steps",
+   "note": "Thailand rate structure only; not extrapolated"
+  },
+  {
+   "kind": "sql",
+   "ref": "v_qty_change_exposure 2027 plan: LK licensed non-magic $20-30, 60 SKUs, var_cost $2.51 vs TH 41 SKUs $1.94, so the gap persists in the locked 2027 line",
+   "note": ""
+  }
+ ],
+ "why_non_obvious": "Extends the published $302K Sri Lanka vs Thailand tooling discovery (ins-d611527895) from fixed to variable cost; the two are separate measures and are not added together. Licensed volume looks balanced between the two countries, so the per-unit gap is hidden until you match price band, build and form factor. The gap holds in both years (2026 medians $2.59 vs $1.89; 2025 $2.29 vs $1.96) and in the 4-6 part band ($2.44 vs $2.03, 47 vs 46 SKUs) as well as 7+ parts ($2.56 vs $2.31). 81% of Sri Lanka SKUs sit above the Thailand median, and the gap does not depend on a few outliers (across 2025-26, removing the top 3 still leaves $483K of $581K).",
+ "confounders": [
+  "Licensor factory approvals may limit which properties the Thailand supplier can make, so the reachable share is below 100%",
+  "No Sri Lanka quote exists in the template, so the mechanism is inferred",
+  "Photo form factor and part count are model signals (confidence ~0.87)",
+  "Flat claim-tier freight (1.0515) hides origin freight differences; tariffs (LK ~20% vs TH ~19%) are outside the KPI",
+  "the Sri Lanka supplier may be chosen for capability or capacity reasons not visible in the data"
+ ],
+ "confidence": "medium",
+ "owner_role": "sourcing",
+ "story_note": "",
+ "licensed_note": "Licensed SKUs: any vendor change needs licensor factory approval (factory audit/authorization), plus the usual licensor sample approvals, typically a 6-12 month lead time. New 2028 concepts can be quoted and allocated now only where the Thailand supplier is already licensor-approved for that property. Moving existing licensed programs is a 2029+ action. No property, series or licensed SKU is dropped; only the factory changes.",
+ "kpi_basis": "tracker COS ex-tariff",
+ "act_year": 2028,
+ "verify_check": "Paired the Sri Lanka supplier vs the Thailand supplier quotes in the H.K. Deco Plastic Vendor Quote Form for the 2028 licensed $20-30 plastic character/vehicle concepts, compared line by line (deco/labor $ per step, assembly, OH&P). Start with the Thailand supplier re-quotes of 3-5 of the 2026 Sri Lanka SKUs (e.g. QXI1413, QXI1793, QXI1653), together with each licensor's list of approved factories.",
+ "analyst_model": "claude-opus-5-5",
+ "_qa": [
+  "11/30: supplier-load unit counts corrected to the data cohort; original wording replaced."
+ ],
+ "sizing": {
+  "method": "gap_to_peer",
+  "cohort": {
+   "view": "v_cohort_cos_explorer",
+   "season_year": [
+    2026
+   ],
+   "filters": [
+    {
+     "col": "coo",
+     "op": "=",
+     "value": "Sri Lanka [LK]"
+    },
+    {
+     "col": "magic_flag",
+     "op": "=",
+     "value": 0
+    },
+    {
+     "col": "licensed_flag",
+     "op": "=",
+     "value": 1
+    },
+    {
+     "col": "material",
+     "op": "like",
+     "value": "Plastic%"
+    },
+    {
+     "col": "price_band",
+     "op": "=",
+     "value": "$20-30"
+    },
+    {
+     "col": "photo_form_factor",
+     "op": "in",
+     "value": [
+      "figural_character",
+      "figural_object_vehicle"
+     ]
+    }
+   ]
+  },
+  "params": {
+   "measure": "variable_per_unit",
+   "peer_filters": [
+    {
+     "col": "coo",
+     "op": "=",
+     "value": "Thailand [TH]"
+    },
+    {
+     "col": "magic_flag",
+     "op": "=",
+     "value": 0
+    },
+    {
+     "col": "licensed_flag",
+     "op": "=",
+     "value": 1
+    },
+    {
+     "col": "material",
+     "op": "like",
+     "value": "Plastic%"
+    },
+    {
+     "col": "price_band",
+     "op": "=",
+     "value": "$20-30"
+    },
+    {
+     "col": "photo_form_factor",
+     "op": "in",
+     "value": [
+      "figural_character",
+      "figural_object_vehicle"
+     ]
+    }
+   ],
+   "share": 1
+  },
+  "claimed_value": 322240.25273439335,
+  "claimed_skus": 47
+ }
+}

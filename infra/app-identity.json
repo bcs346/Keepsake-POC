@@ -1,0 +1,77 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": { "description": "Web app identity id-keepsakes-app and its least-privilege Azure roles. SQL rights come from agents/sql/pilot_v2.sql (keepsakes_app + keepsakes_explorer)." },
+  "parameters": {
+    "location": { "type": "string", "defaultValue": "centralus" }
+  },
+  "variables": {
+    "idName": "id-keepsakes-app",
+    "foundryUser": "53ca6127-db72-4b80-b1b0-d745d6d5456d",
+    "metricsPublisher": "3913510d-42f4-4e42-8a64-420c390055eb",
+    "blobReader": "2a2b9908-6ea1-4ae2-8e65-a410df84e7d1",
+    "kvSecretsUser": "4633458b-17de-408a-b874-0445c86b69e6",
+    "tags": { "project": "keepsakes-cos-poc", "teardown": "2026-12-31", "workstream": "web-app" }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+      "apiVersion": "2023-01-31",
+      "name": "[variables('idName')]",
+      "location": "[parameters('location')]",
+      "tags": "[variables('tags')]"
+    },
+    {
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "scope": "Microsoft.CognitiveServices/accounts/fdry-keepsakes-cos-poc/projects/proj-keepsakes-cos-poc",
+      "name": "[guid(resourceGroup().id, variables('idName'), 'project', variables('foundryUser'))]",
+      "dependsOn": [ "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', variables('idName'))]" ],
+      "properties": {
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('foundryUser'))]",
+        "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', variables('idName')), '2023-01-31').principalId]",
+        "principalType": "ServicePrincipal"
+      }
+    },
+    {
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "scope": "Microsoft.Insights/components/appi-keepsakes-cos-poc",
+      "name": "[guid(resourceGroup().id, variables('idName'), 'appi', variables('metricsPublisher'))]",
+      "dependsOn": [ "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', variables('idName'))]" ],
+      "properties": {
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('metricsPublisher'))]",
+        "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', variables('idName')), '2023-01-31').principalId]",
+        "principalType": "ServicePrincipal"
+      }
+    },
+    {
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "scope": "Microsoft.Storage/storageAccounts/stkeepsakescospoc/blobServices/default/containers/thumbs",
+      "name": "[guid(resourceGroup().id, variables('idName'), 'thumbs', variables('blobReader'))]",
+      "dependsOn": [ "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', variables('idName'))]" ],
+      "properties": {
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('blobReader'))]",
+        "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', variables('idName')), '2023-01-31').principalId]",
+        "principalType": "ServicePrincipal"
+      }
+    },
+    {
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "scope": "Microsoft.KeyVault/vaults/kv-keepsakes-cos-poc",
+      "name": "[guid(resourceGroup().id, variables('idName'), 'kv', variables('kvSecretsUser'))]",
+      "dependsOn": [ "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', variables('idName'))]" ],
+      "properties": {
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('kvSecretsUser'))]",
+        "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', variables('idName')), '2023-01-31').principalId]",
+        "principalType": "ServicePrincipal"
+      }
+    }
+  ],
+  "outputs": {
+    "clientId": { "type": "string", "value": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', variables('idName')), '2023-01-31').clientId]" },
+    "principalId": { "type": "string", "value": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', variables('idName')), '2023-01-31').principalId]" }
+  }
+}

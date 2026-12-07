@@ -1,0 +1,6 @@
+{
+  "source": "Hallmark, 11/23: 2027 costs locked (freight/allocation only); 2028 in concept. Per-year locked levers/actions come from Gary's 'what's still changeable in 2028' list; empty until it arrives.",
+  "locked": {
+    "2028": { "levers": [], "actions": [], "note": "" }
+  }
+}

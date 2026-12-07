@@ -1,0 +1,143 @@
+{
+ "title": "Bigger licensed $20-30 sculpts carry an estimated $220K a season of extra tooling",
+ "claim": "Licensed, non-magic plastic $20-30 ornaments over 15 cubic inches spend about $1.08 per piece on molds, against $0.59 for smaller sculpts at the same price and build. That gap is an estimated $220K a season (0.17 COS pts, before tariffs, average of 2025-26; $306K in 2026) across 40 SKUs in 2026. They sell no better (2025 full-season sell-through 81% vs 84%). Set a 2028 concept size guideline for this price band (target under 15 in3 unless the licensor requires scale) and quote molds at the band median size.",
+ "lever": "size_box",
+ "action": {
+  "type": "change_process",
+  "description": "Add a size check at concept for 2028 licensed $20-30 non-magic sculpts: default envelope under 15 in3 (band median ~10 in3), with exceptions for licensor scale or series matching. Engineering quotes molds and box at current and reduced size before final design approval. Quality, displayworthiness and price-value are reviewed on a size-comparison sample, and only concepts that keep their tree presence and recognizability go ahead."
+ },
+ "sizing": {
+  "method": "gap_to_peer",
+  "cohort": {
+   "view": "v_deco_build_explorer",
+   "season_year": [
+    2025,
+    2026
+   ],
+   "filters": [
+    {
+     "col": "licensed_flag",
+     "op": "=",
+     "value": 1
+    },
+    {
+     "col": "magic_flag",
+     "op": "=",
+     "value": 0
+    },
+    {
+     "col": "material",
+     "op": "like",
+     "value": "Plastic%"
+    },
+    {
+     "col": "price_band",
+     "op": "=",
+     "value": "$20-30"
+    },
+    {
+     "col": "step_band",
+     "op": "in",
+     "value": [
+      "<30",
+      "30-39",
+      "40-49",
+      "50-64"
+     ]
+    },
+    {
+     "col": "volume_band",
+     "op": "in",
+     "value": [
+      "15-30",
+      "30-60",
+      "60+"
+     ]
+    }
+   ]
+  },
+  "params": {
+   "measure": "mold_per_unit",
+   "peer_filters": [
+    {
+     "col": "licensed_flag",
+     "op": "=",
+     "value": 1
+    },
+    {
+     "col": "magic_flag",
+     "op": "=",
+     "value": 0
+    },
+    {
+     "col": "material",
+     "op": "like",
+     "value": "Plastic%"
+    },
+    {
+     "col": "price_band",
+     "op": "=",
+     "value": "$20-30"
+    },
+    {
+     "col": "step_band",
+     "op": "in",
+     "value": [
+      "<30",
+      "30-39",
+      "40-49",
+      "50-64"
+     ]
+    },
+    {
+     "col": "volume_band",
+     "op": "in",
+     "value": [
+      "<8",
+      "8-15"
+     ]
+    }
+   ]
+  },
+  "claimed_value": 439038.69493176334,
+  "claimed_skus": 74
+ },
+ "evidence": [
+  {
+   "kind": "sql",
+   "ref": "SELECT size group, AVG(n_molds), AVG(n_injection_parts), AVG(resin_pp) FROM v_deco_build_explorer JOIN fact_deco_quote (is_latest=1) WHERE 2026 licensed non-magic plastic $20-30 deco_steps<65",
+   "note": "Bigger sculpts: 1.58 molds vs 1.17, but FEWER injection parts (10.7 vs 12.2); resin $0.22 vs $0.15/pc. Tooling scales with sculpt size, not part count."
+  },
+  {
+   "kind": "python",
+   "ref": "groupby vendor_code x size on v_deco_build_explorer extract",
+   "note": "Within vendor, 2026 fixed/pc big vs small: FF 1.35 vs 0.80, Mona 1.41 vs 0.79; 2025 FF 1.04 vs 0.88, Mona 1.29 vs 0.87. Not a country effect."
+  },
+  {
+   "kind": "python",
+   "ref": "step-band matched table, licensed $20-30 plastic non-magic",
+   "note": "Gap holds inside each deco-step band (<40: mold 0.90 vs 0.56; 40-49: 0.99 vs 0.54; 50-64: 1.30 vs 0.69 in 2026). 2025 ST 81% big vs 84% small (full season); 2026 partial 50% vs 45%."
+  },
+  {
+   "kind": "doc",
+   "ref": "Manufacturing Truths; Product Cost Reduction Levers p.11; What Good Looks Like",
+   "note": "Team lists 'size matrix' and 'assign box size at concept' as levers and asks how size discipline affects COS; larger ornament = larger box = higher cost."
+  }
+ ],
+ "why_non_obvious": "The obvious read is that bigger means more complex. In these SKUs the bigger sculpts have fewer injection parts and similar deco steps, yet need more and larger molds. Tooling is reviewed per SKU against the run, never against sculpt size at the same price, and the team's 'size matrix' lever has no data behind it yet. This gives it a number and a threshold (15 in3) for the $20-30 licensed band.",
+ "confounders": [
+  "Licensor scale or proportion rules may require some sculpts to stay large; licensed changes need licensor approval and lead time.",
+  "Bigger sculpts are priced about $0.89/unit higher within the band (wholesale $12.93 vs $12.04), so part of the size is paid for. This claim sizes only tooling per piece, not COS.",
+  "Run size: bigger SKUs average 16.1K vs 21.3K units. About $219K of the 2026 $306K gap remains at equal fixed $ per SKU, so most of it is the higher mold $ per SKU ($17.1K vs $12.5K), not fewer units.",
+  "Partial overlap with feed items on licensed tooling (ins-f77b60b646 licensed vs non-licensed, ins-d611527895 Sri Lanka vs Thailand). This finding compares big vs small inside the licensed group and inside each vendor, so the mechanism is different.",
+  "Series share is small (7% vs 10%). New editions in a series must keep their series size."
+ ],
+ "confidence": "medium",
+ "owner_role": "engineer",
+ "story_note": "Quality and price-value: a smaller envelope must keep the character's recognizability, tree presence and giftability. The data suggests heft is not what sells here, since 2025 full-season sell-through is 81% for big vs 84% for small at the same price band. Any concept where a smaller size would make it look worse than its $20-30 price stays at its size. Manufacturability: resizing follows injection-molding design rules (wall thickness, no thin breakage-prone extremities). A smaller sculpt also fits a smaller box: quoted packaging is $0.50 vs $0.40 per piece today, an extra estimated ~$60K a season in 2026 that is not counted in this claim. Breakage-prone poses that would need vacform or corrugated inserts get flagged at concept.",
+ "licensed_note": "Applies only to new 2028 licensed concepts. Any resize needs licensor approval of scale at concept, with 4-8 weeks of extra lead time for style-guide review. No property or series is dropped. Series editions keep their series size.",
+ "kpi_basis": "tracker COS ex-tariff; PLM mold fixed cost (fx_mold) x 1.0515 freight per booked unit",
+ "act_year": 2028,
+ "verify_check": "Engineering resize study on the 2028 licensed $20-30 non-magic concepts over 15 in3: Mona and Forward Freeland mold and box quotes at the concept size and at about 10 in3 (band median), with licensor sign-off on scale.",
+ "analyst_model": "claude-opus-5-5"
+}

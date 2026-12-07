@@ -1,0 +1,16 @@
+{
+ "_note": "12/03 backfill for scripts/overlap_notes.py names: short names as used in the hand-written count-once notes; cost lines for the flat per-piece cuts (OH&P markup, one quote charge, paint).",
+ "ins-cc03550f66": {"short_name": "Sri Lanka $20-30 figures"},
+ "ins-1b51790e22": {"short_name": "Sri Lanka $30-40 figures"},
+ "ins-029659a5db": {"short_name": "Mona markup", "cost_line": "var:ohp"},
+ "ins-9a5207b63b": {"short_name": "Mona quote charge", "cost_line": "var:other"},
+ "ins-46faffde2b": {"short_name": "magic paint over 80 steps", "cost_line": "var:deco"},
+ "ins-a7ce044c3a": {"short_name": "Mona plastic per part"},
+ "ins-a4a2c16862": {"short_name": "Mona packaging"},
+ "ins-c0fa0c0ccd": {"short_name": "part-count review"},
+ "ins-b0c4ad9137": {"short_name": "limited-quantity pricing"},
+ "ins-af2579b4df": {"short_name": "bigger sculpts"},
+ "ins-f77b60b646": {"short_name": "Thailand licensed tooling"},
+ "ins-c243efd1ff": {"short_name": "paint steps"},
+ "ins-6945587ab1": {"short_name": "Harry Potter and LOTR storytellers"}
+}

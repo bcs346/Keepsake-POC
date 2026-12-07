@@ -1,0 +1,81 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": { "description": "Keepsakes IQ web app on ca-keepsakes-app. Runs as id-keepsakes-app, pulls from ACR with that identity, scales 0-1. Entra sign-in is infra/app-auth.json plus easyAuth=true here (api/access.py checks the pilot group). previewKey is the admin dev key (/_dev). allowedIps is optional." },
+  "parameters": {
+    "image": { "type": "string", "metadata": { "description": "e.g. acrkeepsakescospoc.azurecr.io/keepsakes-web:<tag>" } },
+    "appVersion": { "type": "string", "defaultValue": "dev" },
+    "previewKey": { "type": "securestring", "defaultValue": "", "metadata": { "description": "Admin dev key: open /_dev and paste it. Empty = dev-key sign-in off." } },
+    "previewUser": { "type": "string", "defaultValue": "" },
+    "easyAuth": { "type": "bool", "defaultValue": true, "metadata": { "description": "KS_EASYAUTH: trust Easy Auth identity headers. Apply infra/app-auth.json first." } },
+    "adminOids": { "type": "string", "defaultValue": "", "metadata": { "description": "KS_ADMIN_OIDS: comma-separated Entra object IDs let in without the pilot group" } },
+    "allowedOids": { "type": "string", "defaultValue": "", "metadata": { "description": "KS_ALLOWED_OIDS: named non-admins let in without the pilot group" } },
+    "allowedIps": { "type": "array", "defaultValue": [], "metadata": { "description": "CIDRs allowed in. Empty = open to the internet (only once Easy Auth is enabled)." } },
+    "location": { "type": "string", "defaultValue": "centralus" }
+  },
+  "variables": {
+    "appId": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'id-keepsakes-app')]",
+    "monitoringReader": "43d0d8ad-25c7-4714-9337-8ba259a9fe05",
+    "ipRules": {
+      "copy": [ { "name": "rules", "count": "[length(parameters('allowedIps'))]",
+                  "input": { "name": "[concat('allow-', copyIndex('rules'))]", "ipAddressRange": "[parameters('allowedIps')[copyIndex('rules')]]", "action": "Allow" } } ]
+    },
+    "tags": { "project": "keepsakes-cos-poc", "teardown": "2026-12-31", "workstream": "web-app" }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "scope": "Microsoft.Insights/components/appi-keepsakes-cos-poc",
+      "name": "[guid(resourceGroup().id, 'id-keepsakes-app', 'appi-read', variables('monitoringReader'))]",
+      "properties": {
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('monitoringReader'))]",
+        "principalId": "[reference(variables('appId'), '2023-01-31').principalId]",
+        "principalType": "ServicePrincipal"
+      }
+    },
+    {
+      "type": "Microsoft.App/containerApps",
+      "apiVersion": "2024-03-01",
+      "name": "ca-keepsakes-app",
+      "location": "[parameters('location')]",
+      "tags": "[variables('tags')]",
+      "identity": { "type": "UserAssigned", "userAssignedIdentities": { "[variables('appId')]": {} } },
+      "properties": {
+        "environmentId": "[resourceId('Microsoft.App/managedEnvironments', 'cae-keepsakes-cos-poc')]",
+        "workloadProfileName": "Consumption",
+        "configuration": {
+          "activeRevisionsMode": "Single",
+          "ingress": {
+            "external": true,
+            "targetPort": 8000,
+            "transport": "auto",
+            "allowInsecure": false,
+            "traffic": [ { "latestRevision": true, "weight": 100 } ],
+            "ipSecurityRestrictions": "[if(empty(parameters('allowedIps')), json('null'), variables('ipRules').rules)]"
+          },
+          "registries": [ { "server": "acrkeepsakescospoc.azurecr.io", "identity": "[variables('appId')]" } ],
+          "secrets": "[if(empty(parameters('previewKey')), json('[]'), createArray(createObject('name', 'preview-key', 'value', parameters('previewKey'))))]"
+        },
+        "template": {
+          "containers": [
+            {
+              "name": "web",
+              "image": "[parameters('image')]",
+              "resources": { "cpu": 0.5, "memory": "1Gi" },
+              "env": "[concat(createArray(createObject('name', 'AZURE_CLIENT_ID', 'value', reference(variables('appId'), '2023-01-31').clientId), createObject('name', 'APPLICATIONINSIGHTS_CONNECTION_STRING', 'value', reference(resourceId('Microsoft.Insights/components', 'appi-keepsakes-cos-poc'), '2020-02-02').ConnectionString), createObject('name', 'KS_APP_VERSION', 'value', parameters('appVersion')), createObject('name', 'KS_PREVIEW_USER', 'value', parameters('previewUser')), createObject('name', 'KS_EASYAUTH', 'value', if(parameters('easyAuth'), '1', '0')), createObject('name', 'KS_ADMIN_OIDS', 'value', parameters('adminOids')), createObject('name', 'KS_ALLOWED_OIDS', 'value', parameters('allowedOids'))), if(empty(parameters('previewKey')), json('[]'), createArray(createObject('name', 'KS_PREVIEW_KEY', 'secretRef', 'preview-key'))))]",
+              "probes": [
+                { "type": "Liveness", "httpGet": { "path": "/healthz", "port": 8000 }, "periodSeconds": 30, "initialDelaySeconds": 5, "timeoutSeconds": 3 },
+                { "type": "Readiness", "httpGet": { "path": "/healthz", "port": 8000 }, "periodSeconds": 3, "initialDelaySeconds": 2, "timeoutSeconds": 2 }
+              ]
+            }
+          ],
+          "scale": { "minReplicas": 1, "maxReplicas": 1, "rules": [ { "name": "http", "http": { "metadata": { "concurrentRequests": "50" } } } ] }
+        }
+      }
+    }
+  ],
+  "outputs": {
+    "fqdn": { "type": "string", "value": "[reference(resourceId('Microsoft.App/containerApps', 'ca-keepsakes-app'), '2024-03-01').configuration.ingress.fqdn]" }
+  }
+}

@@ -1,0 +1,1 @@
+{"op":"size","sizing":{"method":"cohort_sum","cohort":{"view":"v_qty_change_exposure","season_year":[2027],"filters":[{"col":"qty_drop_gt10_flag","op":"=","value":1}]},"params":{"column":"exposure_landed_diff_total"},"claimed_value":863691}}

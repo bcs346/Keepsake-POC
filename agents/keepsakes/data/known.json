@@ -1,0 +1,244 @@
+{
+ "source": "golden_v1 (R/F = conclusions Hallmark's team already reached; H = pilot hypotheses) + levers Gary named 11/03 + 12/02 review (R9, H6-H9, R8 note)",
+ "known": [
+  {
+   "id": "R1",
+   "status": "known_to_hallmark",
+   "statement": "In the 2027 line, how much fixed-cost exposure came from quantities cut more than 10% after the cost sheet?",
+   "answer": {
+    "skus": 165,
+    "exposure_usd": 863691.0,
+    "net_all_bands_usd": 792726.0
+   }
+  },
+  {
+   "id": "R2",
+   "status": "known_to_hallmark",
+   "statement": "How many 2027 SKUs had a pre-cost above target, and how many stayed above target at landed cost?",
+   "answer": {
+    "pre_gt_target": 94,
+    "pre_and_landed_gt_target": 57
+   }
+  },
+  {
+   "id": "R3",
+   "status": "known_to_hallmark",
+   "statement": "Is 2027 cost variance concentrated, and is it net favorable?",
+   "answer": {
+    "positive_usd": 1842604.0,
+    "offsets_usd": -3154473.0,
+    "net_usd": -1311869.0,
+    "skus_driving_80pct_positive": 82,
+    "note": "matches 2027 dashboard (+$1.84M / -$3.15M / -$1.31M, 82 SKUs)"
+   }
+  },
+  {
+   "id": "R4",
+   "status": "known_to_hallmark",
+   "statement": "What was Keepsakes COS in 2025 and 2026, with and without tariffs?",
+   "answer": {
+    "2025": {
+     "cos_ex_tariff": 0.3175,
+     "cos_incl_tariff": 0.3772,
+     "tariff_usd": 9211381.0
+    },
+    "2026": {
+     "cos_ex_tariff": 0.3235,
+     "cos_incl_tariff": 0.3842,
+     "tariff_usd": 7950810.0
+    }
+   }
+  },
+  {
+   "id": "R5",
+   "status": "known_to_hallmark",
+   "statement": "Which sales categories run the highest COS?",
+   "answer": {
+    "cos_ex_tariff_2026": {
+     "Accessories": 0.632,
+     "Mini Accessories": 0.48,
+     "Line Extension": 0.464,
+     "Magic": 0.398,
+     "Family": 0.222,
+     "Baby": 0.201
+    },
+    "category_revenue_coverage_2026": 0.976,
+    "dashboard_5_7_26": {
+     "Accessories": "~61-63%",
+     "Mini Accessories": "~48-58%",
+     "Line Extension": "~46-49%",
+     "Holiday Magic": "~40%",
+     "Baby/Family": "~20-22%"
+    }
+   }
+  },
+  {
+   "id": "R6",
+   "status": "known_to_hallmark",
+   "statement": "Is volume shifting out of China, and what does that do to cost?",
+   "answer": {
+    "note": "non-China share of shipment $ 62% -> 70% -> 75% (2025->2027E), unit share flat ~74%; 'costs higher outside China'"
+   }
+  },
+  {
+   "id": "R7",
+   "status": "known_to_hallmark",
+   "statement": "Why doesn't the sales file match the dashboard?",
+   "answer": {
+    "note": "warehouse accounts excluded (3-4 pt delta), comp only, ML-only, CSG divested"
+   }
+  },
+  {
+   "id": "R8",
+   "status": "known_to_hallmark",
+   "statement": "How many deco steps does the line carry versus Hallmark's target, and what does a step cost by vendor?",
+   "answer": {
+    "avg_deco_steps": {
+     "2024": 56.6,
+     "2025": 55.1,
+     "2026": 53.8
+    },
+    "target_avg_steps": 40,
+    "avg_steps_2026_by_retail_band": {
+     "<$10": 27.4,
+     "$10-16.49": 30.8,
+     "$16.50-20.49": 40.8,
+     ">$20.50": 68.0
+    },
+    "deco_usd_per_step_2024_26": {
+     "Mona (Sri Lanka)": 0.0155,
+     "Forward Freeland (Thailand)": 0.0165,
+     "Right Source": 0.0197,
+     "Apex": 0.0232,
+     "Handsome": 0.0244,
+     "Minimax": 0.0274,
+     "Jetta": 0.0281,
+     "Success": 0.0342
+    },
+    "note": "H.K. deco-steps log chart tabs (ref_deco_step_kpi) and per-quote rates (fact_deco_quote); Hallmark monitors this to watch spend. The 40 is a LINE AVERAGE already charted by retail band: 'the line is above 40', 'premium SKUs carry more steps' or capping each SKU at 40 is obvious or misleading. Per-step rates are flat within a vendor (a vendor rate, not a complexity measure) and visible in Hallmark's own log. Sizing a gap against same price-band / licensed / magic peers, at booked units, with a 2028 action and steps KC would approve cutting, is pilot work. Vendor mix: Minimax non-magic is mostly die-cast metal; Jetta 2026 is mostly Tech Interactive / $60+ magic; Mona is cheaper per step than FF.",
+    "deco_usd_per_step_booked_weighted_2025_26": {
+     "Mona": 0.0155,
+     "Forward Freeland": 0.0165,
+     "Right Source": 0.02,
+     "Apex": 0.0224,
+     "Handsome": 0.0232,
+     "Minimax": 0.0239,
+     "Wan Ho": 0.026,
+     "Success": 0.0314,
+     "Jetta": 0.0278
+    }
+   }
+  },
+  {
+   "id": "R9",
+   "status": "known_to_hallmark",
+   "statement": "Which design-to-cost changes does KC approve on vendor cost-impact suggestions?",
+   "answer": {
+    "material_swaps": "0 of 6 approved (e.g. Heavy ABS -> HIPS)",
+    "mold_in_color": "5 yes / 8 no / 4 unmarked: yes on secondary or hidden parts, no on hero color",
+    "deco_or_part_removal": "6 yes / 5 no: yes on base glitter, blush, color under feet; no on wreaths, bases, metallic accents",
+    "note": "fact_vendor_cost_impact (30 FF 2027 quotes). Proposing a material swap or a hero-color cut without new evidence is obvious; applying the approved pattern line-wide with sizing is pilot work."
+   }
+  },
+  {
+   "id": "F1",
+   "status": "known_to_hallmark",
+   "statement": "How big is fixed cost (tooling, masks, samples) as COS points, and how does it change with run size?",
+   "answer": {
+    "fixed_pts": {
+     "2025": 6.14,
+     "2026": 6.3
+    },
+    "fixed_per_unit_2026_by_band": {
+     "<5K": 4.37,
+     "5-10K": 1.77,
+     "10-20K": 1.25,
+     "20-40K": 0.73,
+     "40K+": 0.25
+    }
+   }
+  },
+  {
+   "id": "F2",
+   "status": "known_to_hallmark",
+   "statement": "Do magic (feature) SKUs cost more and sell through worse? (2025 full season)",
+   "answer": {
+    "non_magic": {
+     "cos": 0.279,
+     "st": 0
+    },
+    "magic": {
+     "cos": 0.409,
+     "st": 0
+    },
+    "nuance": "magic still earns more gross margin $ per SKU; answer is which tech at what run size, not 'less magic'"
+   }
+  },
+  {
+   "id": "H1",
+   "status": "pilot_hypothesis_not_yet_known_to_hallmark",
+   "statement": "Is carryover tooling being re-charged?",
+   "direction": "Closed below materiality: 17 costed 2026 carryovers carry $94.6K fixed (~0.07 pts; QXI8202 $42K alone); 2027 carryovers $0 fixed. A Finance reconciliation, not a $100K finding."
+  },
+  {
+   "id": "H2",
+   "status": "pilot_hypothesis_not_yet_known_to_hallmark",
+   "statement": "Do licensed sculpts carry more tooling load at similar run sizes?",
+   "direction": "licensed fixed 8.0 vs 4.0 pts; licensed non-tech <10K units ~15.3 pts"
+  },
+  {
+   "id": "H3",
+   "status": "pilot_hypothesis_not_yet_known_to_hallmark",
+   "statement": "Is pre-cost biased high?",
+   "direction": "actual FOB median 3.7-5.5% below pre-cost; Thailand -9.7%"
+  },
+  {
+   "id": "H4",
+   "status": "pilot_hypothesis_not_yet_known_to_hallmark",
+   "statement": "Did Vietnam cost rise as volume moved in?",
+   "direction": "non-tech $20-30 variable COS 16.4% -> 29.1% (n 11 -> 23)"
+  },
+  {
+   "id": "H5",
+   "status": "pilot_hypothesis_not_yet_known_to_hallmark",
+   "statement": "Does sell-through fall with run size?",
+   "direction": "2025: 84/81/83/86% across bands; possible selection bias"
+  },
+  {
+   "id": "H6",
+   "status": "pilot_hypothesis_not_yet_known_to_hallmark",
+   "statement": "Do China / Indonesia / Vietnam vendors charge more per deco step than Forward Freeland for the same work?",
+   "direction": "Jetta deco labor ~2.3c/step vs FF ~1.2c at the same paint per step; Jetta vs FF rate gap ~$306K (2026 booked, v_deco_build_explorer deco_per_step). Confounders: electronics capability, tariff, 2028 China volume."
+  },
+  {
+   "id": "H7",
+   "status": "pilot_hypothesis_not_yet_known_to_hallmark",
+   "statement": "Do some cohorts carry far more deco steps than same price-band, licensed and magic peers, on parts KC would approve simplifying?",
+   "direction": "Licensed $20-30 non-magic: 61+ step SKUs pay ~$0.7/pc more deco and ~$3.6K more masks than <=40-step peers and sold through lower in 2025. Check sell-through both ways (non-licensed reverses)."
+  },
+  {
+   "id": "H8",
+   "status": "pilot_hypothesis_not_yet_known_to_hallmark",
+   "statement": "Does ornament size (volume / weight) drive tooling, resin and packaging cost beyond what the price recovers?",
+   "direction": "Licensed $20-30 non-magic plastic >=30 in3 ran ~32% COS vs ~25% under 15 in3 at flat part counts. Confounders: multi-piece sets, licensor scale, bad PLM dims."
+  },
+  {
+   "id": "H9",
+   "status": "pilot_hypothesis_not_yet_known_to_hallmark",
+   "statement": "Is Sri Lanka's cost gap rate or spec (heavier parts, more steps), and what's left after matching on build?",
+   "direction": "Not additive to published Sri Lanka items: decompose them. Mona is cheaper per deco step; resin/weight, OH&P, packaging and other_basic_pp differ."
+  }
+ ],
+ "generic_levers_named_by_hallmark": [
+  "run quantity / fixed-cost amortization",
+  "material",
+  "tooling reuse (colorways, 10% modifications)",
+  "deco steps (Hallmark tracks average steps vs a 40-step target by price band; ~1.55c/step Mona, ~1.65c Forward Freeland, ~2-3.4c China/Vietnam/Indonesia vendors; FF 2027 quotes ~1.2c labor + ~0.5c paint, median 45.5 steps)",
+  "undercuts",
+  "component MOQs",
+  "size / box count (~20 sizes)",
+  "packaging",
+  "vendor / country allocation"
+ ],
+ "note": "Task-force grid (2024-25) not yet received; until then novelty is judged against this list only."
+}

@@ -1,0 +1,188 @@
+/* Keepsakes IQ design tokens. Light theme only.
+   Hallmark values come from hallmark.com's published CSS (11/30/2026).
+   Contrast ratios for every text/background pair are listed in DESIGN.md. */
+
+:root {
+  /* Hallmark source palette. Use the semantic tokens below in components, not these. */
+  --hm-purple: #604099;
+  --hm-violet: #753bbd;
+  --hm-ink: #293035;
+  --hm-gray: #535353;
+  --hm-offwhite: #f3f4f3;
+  --hm-link: #095c9c;
+  --hm-link-dark: #043c8f;
+  --hm-berry: #8c0043;
+  --hm-magenta: #de1d8a; /* Reserved. No semantic use in v1. */
+  --hm-lavender: #f8f6fc;
+  --hm-lilac: #f0e9f5;
+  --hm-green: #005016;
+  --hm-green-tint: #e4f3dc;
+  --hm-amber-ink: #602e00;
+  --hm-amber-tint: #fff0cc;
+  --hm-rose-tint: #ffdddc;
+  --hm-mid-gray: #767676;
+  --hm-rule: #d9d9d9;
+
+  /* Surfaces */
+  --surface: #ffffff;
+  --ground: var(--hm-offwhite);
+  --surface-accent: var(--hm-lavender);
+  --surface-selected: var(--hm-lilac);
+
+  /* Text. --text-3 is for placeholders and disabled text on white only (4.12:1 on --ground fails). */
+  --text: var(--hm-ink);
+  --text-2: var(--hm-gray);
+  --text-3: var(--hm-mid-gray);
+  --on-accent: #ffffff;
+
+  /* Lines */
+  --line: var(--hm-rule);
+  --line-strong: var(--hm-mid-gray);
+  --line-ink: var(--hm-ink);
+
+  /* Interaction */
+  --accent: var(--hm-purple);
+  --accent-hover: var(--hm-violet); /* hallmark.com .b-button:hover */
+  --accent-pressed: var(--hm-ink);
+  --link: var(--hm-link);
+  --link-hover: var(--hm-link-dark);
+  --focus: var(--hm-violet);
+  --selection: rgba(117, 59, 189, 0.18);
+
+  /* Status: always paired with a word */
+  --status-discovery-fg: var(--hm-purple);
+  --status-discovery-bg: var(--hm-lavender);
+  --status-lead-fg: var(--hm-amber-ink);
+  --status-lead-bg: var(--hm-amber-tint);
+  --status-known-fg: var(--hm-gray);
+  --status-known-bg: var(--hm-offwhite);
+  --success-fg: var(--hm-green);
+  --success-bg: var(--hm-green-tint);
+  --warning-fg: var(--hm-amber-ink);
+  --warning-bg: var(--hm-amber-tint);
+  --error-fg: var(--hm-berry);
+  --error-bg: var(--hm-rose-tint);
+
+  /* Type. --font-brand is the slot for Queens Hat / Beam if brand approval (P3) arrives. */
+  --font-ui: system-ui, "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-brand: var(--font-ui);
+  --font-mono: "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+  --text-figure: 600 28px/32px var(--font-ui);
+  --text-title: 600 20px/28px var(--font-ui);
+  --text-body: 400 15px/22px var(--font-ui);
+  --text-body-strong: 600 15px/22px var(--font-ui);
+  --text-small: 400 13px/18px var(--font-ui);
+  --text-small-strong: 600 13px/18px var(--font-ui);
+  --text-code: 400 13px/20px var(--font-mono);
+  --size-input-touch: 16px;
+  --weight-regular: 400;
+  --weight-strong: 600;
+  --tracking-figure: -0.01em;
+
+  /* Space (4px base) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+
+  /* Shape */
+  --r-1: 2px;
+  --r-2: 4px;
+  --r-3: 8px;
+  --border: 1px solid var(--line);
+  --border-strong: 1px solid var(--line-strong);
+  --border-ink: 1px solid var(--line-ink);
+
+  /* Layout */
+  --bar-h: 56px;
+  --dock-w: 400px;
+  --dock-w-md: 360px;
+  --content-max: 1040px;
+  --prose-max: 72ch;
+  --control-h: 36px;
+  --control-h-touch: 44px;
+  --target-min: 24px;
+  --gutter: 24px;
+  --gutter-sm: 16px;
+
+  /* Depth: one shadow, for layers above the page only */
+  --shadow-layer: 0 1px 2px rgba(41, 48, 53, 0.12), 0 8px 24px rgba(41, 48, 53, 0.14);
+  --shadow-scroll-edge: inset -16px 0 12px -12px rgba(41, 48, 53, 0.30); /* "more columns this way" cue on scrolling tables */
+  --scrim: rgba(41, 48, 53, 0.40);
+
+  /* Motion. Curve is Hallmark's own; durations are shorter for a tool. */
+  --ease: cubic-bezier(0.3, 0.46, 0.45, 0.94);
+  --dur-fast: 120ms;
+  --dur: 180ms;
+
+  color-scheme: light;
+}
+
+/* Legacy short aliases for the palette above. New CSS should use the semantic names. */
+:root {
+  --fg1: var(--text);
+  --fg2: var(--text-2);
+  --fg3: var(--text-2);
+  --fg-disabled: var(--text-3);
+  --bg1: var(--surface);
+  --bg1-hover: var(--ground);
+  --bg1-pressed: var(--line);
+  --bg2: var(--ground);
+  --bg3: var(--ground);
+  --bg4: var(--line);
+  --bg6: var(--line);
+  --stroke1: var(--line-strong);
+  --stroke2: var(--line);
+  --stroke-access: var(--line-strong);
+  --brand: var(--accent);
+  --brand-hover: var(--accent-hover);
+  --brand-pressed: var(--hm-ink);
+  --brand-fg1: var(--accent);
+  --brand-fg2: var(--accent);
+  --brand-bg2: var(--surface-accent);
+  --brand-stroke2: var(--accent);
+  --good-fg: var(--success-fg);
+  --good-bg: var(--success-bg);
+  --warn-fg: var(--warning-fg);
+  --warn-bg: var(--warning-bg);
+  --warn-stroke: var(--line);
+  --bad-fg: var(--error-fg);
+  --bad-bg: var(--error-bg);
+  --hallmark: var(--accent);
+  --shadow4: var(--shadow-layer);
+  --shadow16: var(--shadow-layer);
+  --shadow28: var(--shadow-layer);
+  --font: var(--font-ui);
+  --mono: var(--font-mono);
+  --r2: var(--r-1);
+  --r4: var(--r-2);
+  --r6: var(--r-2);
+  --r8: var(--r-3);
+}
+
+/* Minimal base. Optional, but it themes the browser-drawn parts. */
+@layer kq-base {
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font: var(--text-body); color: var(--text); background: var(--surface); -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--selection); color: inherit; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  a { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:hover { color: var(--link-hover); text-decoration-thickness: 2px; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  input, textarea { caret-color: var(--accent); }
+  ::placeholder { color: var(--text-3); opacity: 1; }
+  .num, td, th, data { font-variant-numeric: tabular-nums; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+  @media (pointer: coarse) {
+    input, textarea, select { font-size: var(--size-input-touch); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; animation-iteration-count: 1 !important; }
+  }
+}

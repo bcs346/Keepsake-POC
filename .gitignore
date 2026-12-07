@@ -1,0 +1,47 @@
+# Local working folders (not part of the repo)
+/internal/
+/.dev/
+
+# Hallmark data and local outputs stay in the tenant, never in git
+/data/
+*.parquet
+*.pkl
+*.xls
+*.xlsx
+*.csv
+*.pdf
+*.zip
+*.mp4
+*.log
+**/tests/out/
+**/e2e-out/
+
+# Local parameter files and secrets
+.env
+.env.*
+*.parameters.json
+!*.parameters.example.json
+*.preview-key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+~$*
+.vscode/
+.idea/
+
+agents/keepsakes/preload_seed.json
+
+# Visual Studio
+.vs/
+bin/
+obj/

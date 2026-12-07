@@ -1,0 +1,129 @@
+{
+ "title": "Sri Lanka tooling on licensed sculpts costs an estimated $302K more than Thailand",
+ "claim": "In 2026, 71 licensed, non-magic plastic SKUs built in Sri Lanka at 5K-40K units carried $1.40 of fixed cost per piece vs $1.15 for 56 like-for-like Thailand SKUs (molds ~$18K vs ~$12-16K median, masks ~$4.1-4.9K vs ~$3.4-4.1K). Closing that gap is an estimated $302K a year, ~0.23 COS points (tracker COS ex-tariff, $1.32M/pt). For 2028, sourcing should bring the Sri Lanka mold and mask quotes to January quote review with the Thailand benchmark, by part count, before tooling is cut. Quality, displayworthiness, giftability and price-value are unchanged: same sculpt, same deco and same retail price.",
+ "lever": "fixed_cost_amortization",
+ "action": {
+  "type": "resource_vendor",
+  "description": "Sourcing compares Sri Lanka mold and paint-mask quotes with Thailand's at the same part count and run size for 2028 licensed sculpts. First, renegotiate tooling rates; second, place some new sculpts in Thailand where there's capacity. Check supplier volume before moving anything. The sculpt, paint spec, packaging and price stay the same. Any factory move goes through the normal sample rounds and final design approval.",
+  "summary": "Bring paired Sri Lanka and Thailand mold and mask quotes to January's quote review."
+ },
+ "evidence": [
+  {
+   "kind": "sql",
+   "ref": "v_cohort_cos_explorer joined v_fixed_cost_amortization: fixed per unit, median fx_mold/fx_paint_mask by coo x licensed x unit_band x photo_part_count_est, magic=0, plastic, 2025-26",
+   "note": "LK licensed 10-20K $1.80/pc vs TH $1.14; 20-40K $0.89 vs $0.80; part-count 7+: mold median $19.8K LK vs $16.3K TH"
+  },
+  {
+   "kind": "python",
+   "ref": "part-count x unit-band stratified gap: licensed 2026 adjusted $336K vs raw $302K; 2025-26 $868K vs $759K",
+   "note": "Gap is not a part-count mix effect"
+  },
+  {
+   "kind": "sql",
+   "ref": "v_coo_vendor_compare: LK supplier MN fixed $1.13/pc vs TH supplier FF $0.74/pc (2025 codes)",
+   "note": ""
+  },
+  {
+   "kind": "doc",
+   "ref": "Manufacturing Truths (COS_AI_what good looks like_FINAL.xlsx): molds and masks are fixed costs spread over quantity; no vendor tooling comparison exists",
+   "note": ""
+  }
+ ],
+ "why_non_obvious": "The team knows licensed SKUs carry about twice the fixed points of non-licensed (H2) and blames it on licensor sculpt complexity. Holding licensed status, magic, material and run band constant shows a further country-of-origin gap. That gap survives matching on photo part count: the adjusted gap is 1.12x the raw gap, so it is not explained by more complex parts. It is consistent across years (2025 LK $1.33 vs TH $1.00; 2026 $1.40 vs $1.15) and shows up in non-licensed SKUs too (LK $0.96 vs TH $0.55 at 10-20K). No strategy document compares vendor tooling rates (KB check).",
+ "confounders": [
+  "Photo part count is model-estimated; sculpt detail or mold-steel grade may legitimately differ by vendor",
+  "Sri Lanka variable cost and quality/capacity may offset; moving volume concentrates load on Thailand",
+  "Supplier codes only exist for 2025",
+  "Licensor approval of factory change may be required for some properties"
+ ],
+ "confidence": "medium",
+ "owner_role": "sourcing",
+ "story_note": "",
+ "licensed_note": "No property or licensed SKU is dropped and design is unchanged; this is a tooling quote and factory decision. If a licensed sculpt moves factories, licensor factory/sample approval is required (allow one extra sample round, ~6-8 weeks), so decide before 2028 tooling kick-off.",
+ "kpi_basis": "tracker COS ex-tariff",
+ "analyst_model": "claude-opus-5-5",
+ "sizing": {
+  "method": "gap_to_peer",
+  "cohort": {
+   "view": "v_cohort_cos_explorer",
+   "season_year": [
+    2026
+   ],
+   "filters": [
+    {
+     "col": "licensed_flag",
+     "op": "=",
+     "value": 1
+    },
+    {
+     "col": "magic_flag",
+     "op": "=",
+     "value": 0
+    },
+    {
+     "col": "material",
+     "op": "in",
+     "value": [
+      "Plastic",
+      "Plastic, ABS"
+     ]
+    },
+    {
+     "col": "unit_band",
+     "op": "in",
+     "value": [
+      "5-10K",
+      "10-20K",
+      "20-40K"
+     ]
+    },
+    {
+     "col": "coo",
+     "op": "=",
+     "value": "Sri Lanka [LK]"
+    }
+   ]
+  },
+  "params": {
+   "measure": "fixed_per_unit",
+   "peer_filters": [
+    {
+     "col": "licensed_flag",
+     "op": "=",
+     "value": 1
+    },
+    {
+     "col": "magic_flag",
+     "op": "=",
+     "value": 0
+    },
+    {
+     "col": "material",
+     "op": "in",
+     "value": [
+      "Plastic",
+      "Plastic, ABS"
+     ]
+    },
+    {
+     "col": "unit_band",
+     "op": "in",
+     "value": [
+      "5-10K",
+      "10-20K",
+      "20-40K"
+     ]
+    },
+    {
+     "col": "coo",
+     "op": "=",
+     "value": "Thailand [TH]"
+    }
+   ],
+   "share": 1
+  },
+  "claimed_value": 301683.0,
+  "claimed_skus": 71
+ },
+ "act_year": 2028
+}

@@ -1,0 +1,84 @@
+{
+ "version": "v1-2026-11-19",
+ "source": "COS_AI_what good looks like_FINAL.xlsx (Hallmark) + pilot rule 10",
+ "hard_rules": [
+  "Quality, differentiation and price-value must hold: state the effect on quality, displayworthiness, giftability and price-value for any cost action.",
+  "Story first, technology second: never add, keep or swap magic without tying it to the story; stripping tech must keep the story moment.",
+  "Licensed content: never propose changing licensed IP as if free; flag 'licensor approval required' and lead time. Flag licensed cost, never recommend dropping a property.",
+  "DA gate: never imply production or timing that skips Final DA approval (KC creative, plus engineering for function SKUs).",
+  "Quantity logic: any run-size or SKU-count change must recompute fixed cost per piece.",
+  "MOQs: dropping tech or attachments must flag MOQ buy-out exposure.",
+  "Manufacturability: respect injection-molding DFM; size changes carry box/packaging cost; breakage-prone geometry flags packaging cost.",
+  "Supplier balance: don't concentrate volume on one supplier without flagging the load.",
+  "Brands: Keepsakes and Hallmark Ornaments are separate; never use HO content or SKUs as Keepsakes evidence.",
+  "Numbers: state savings in $ and COP points on the stated base ($1.32M/pt, 2026 Aug LE GR), cite SKUs and sources, never present estimates as actuals."
+ ],
+ "dimensions": [
+  {
+   "id": "cos_impact",
+   "anchor": "COS impact quantified ($ and pts, base stated)",
+   "scale": "1-5"
+  },
+  {
+   "id": "quality_price_value",
+   "anchor": "Quality / differentiation / price-value preserved",
+   "scale": "1-5"
+  },
+  {
+   "id": "displayworthiness",
+   "anchor": "Silhouette, finish, scale and visual focus",
+   "scale": "1-5"
+  },
+  {
+   "id": "giftability",
+   "anchor": "Who it is for and why",
+   "scale": "1-5"
+  },
+  {
+   "id": "story_integrity",
+   "anchor": "Story first, technology second",
+   "scale": "1-5"
+  },
+  {
+   "id": "portfolio_balance",
+   "anchor": "Core traditions, new audiences, innovation",
+   "scale": "1-5"
+  },
+  {
+   "id": "manufacturability",
+   "anchor": "DFM, deco steps, size->box, breakage",
+   "scale": "1-5"
+  },
+  {
+   "id": "fixed_run_supplier_logic",
+   "anchor": "Amortization, tooling reuse, MOQ, supplier load",
+   "scale": "1-5"
+  },
+  {
+   "id": "actionability",
+   "anchor": "Owner, lever, January start",
+   "scale": "1-5"
+  },
+  {
+   "id": "orthodoxy_handling",
+   "anchor": "Surfaces, tests and names the risk of an orthodoxy",
+   "scale": "1-5"
+  },
+  {
+   "id": "evidence_grounding",
+   "anchor": "SKU data, sell-through, comps, cited",
+   "scale": "1-5"
+  }
+ ],
+ "pass_bar": "all hard rules pass AND mean dimension >= 3.5 AND evidence_grounding >= 4",
+ "orthodoxies": [
+  "established collector is the core consumer",
+  "past sales are the safest predictor",
+  "Ornaments vs Keepsakes need distinct expressions",
+  "no resin",
+  "date on every ornament",
+  "can't change anything licensed",
+  "include batteries",
+  "physical Dream Books required"
+ ]
+}

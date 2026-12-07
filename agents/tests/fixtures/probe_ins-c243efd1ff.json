@@ -1,0 +1,148 @@
+{
+ "title": "Test the $111K decoration gap on licensed ornaments with similar builds",
+ "claim": "In 2026, 13 licensed $20\u201330 plastic ornaments without magic used 65 decoration steps versus 30 on 10 comparable builds at the same supplier, an estimated $111K decoration gap (0.084 COP points); paint-mask tooling was a separate $62K gap (0.047 points). The higher-step group did not sell through better in either season, but neither cost gap is confirmed savings. For 2028, Creative should test simplifying only concealed costume and prop surfaces, keeping visible likeness, collector finish and price unchanged so the ornament looks the same on the tree and still feels worth gifting.",
+ "lever": "deco_steps",
+ "action": {
+  "type": "reduce_deco",
+  "description": "At 2028 concept review, mark only hidden backs, insides and undersides on analogous builds for a simplified sample. Request a same-vendor, same-quantity re-quote itemizing each deleted pass and any retired paint-mask tool, with no change to hardware, materials, supplier, price, property or series. Check from normal tree viewing angles and uphold final design approval."
+ },
+ "sizing": {
+  "method": "gap_to_peer",
+  "cohort": {
+   "view": "v_deco_build_explorer",
+   "season_year": [
+    2026
+   ],
+   "filters": [
+    {
+     "col": "price_band",
+     "op": "=",
+     "value": "$20-30"
+    },
+    {
+     "col": "licensed_flag",
+     "op": "=",
+     "value": 1
+    },
+    {
+     "col": "magic_flag",
+     "op": "=",
+     "value": 0
+    },
+    {
+     "col": "material",
+     "op": "=",
+     "value": "Plastic"
+    },
+    {
+     "col": "vendor_code",
+     "op": "=",
+     "value": "MN"
+    },
+    {
+     "col": "parts_band",
+     "op": "in",
+     "value": [
+      "6-10",
+      "11-15"
+     ]
+    },
+    {
+     "col": "step_band",
+     "op": "in",
+     "value": [
+      "50-64",
+      "65-79",
+      "80-119",
+      "120+"
+     ]
+    }
+   ]
+  },
+  "params": {
+   "measure": "deco_per_unit",
+   "peer_filters": [
+    {
+     "col": "price_band",
+     "op": "=",
+     "value": "$20-30"
+    },
+    {
+     "col": "licensed_flag",
+     "op": "=",
+     "value": 1
+    },
+    {
+     "col": "magic_flag",
+     "op": "=",
+     "value": 0
+    },
+    {
+     "col": "material",
+     "op": "=",
+     "value": "Plastic"
+    },
+    {
+     "col": "vendor_code",
+     "op": "=",
+     "value": "MN"
+    },
+    {
+     "col": "parts_band",
+     "op": "in",
+     "value": [
+      "6-10",
+      "11-15"
+     ]
+    },
+    {
+     "col": "step_band",
+     "op": "in",
+     "value": [
+      "<30",
+      "30-39"
+     ]
+    }
+   ]
+  },
+  "claimed_value": 110898.69249421475,
+  "claimed_skus": 13
+ },
+ "evidence": [
+  {
+   "kind": "sql",
+   "ref": "v_deco_build_explorer WHERE season_year IN (2025,2026) AND price_band='$20-30' AND licensed_flag=1 AND magic_flag=0 AND material='Plastic' AND vendor_code='MN' AND parts_band IN ('6-10','11-15'); compare step_band 50+ vs <40; match quotes on season_year and base_sku",
+   "note": "2026 13/10 styles, 192K/171K booked units, all quotes tied within 10%. Unit-weighted steps 65.0/29.6. 2025 19/19, steps 63.7/29.3, independent decoration gap $202K/0.153 points, mask gap $79K/0.060 points."
+  },
+  {
+   "kind": "python",
+   "ref": "dm0_build.csv join dm0_shortlist.csv by SKU/year; SUM(retail units sold)/SUM(retail units shipped) for positive shipments, and booked-unit-weighted technique steps",
+   "note": "2025 full season 77.4%/88.0% (19/16 with sales); 2026 through 10/24 50.3%/51.3% (13/10), Q3 60.2%/66.0%, Q4 36.0%/45.6%. 2026 plate/clamp/tampo steps 22.7/13.6/13.2 vs 10.1/5.8/1.5."
+  },
+  {
+   "kind": "sql",
+   "ref": "fact_vendor_cost_impact WHERE season_year=2027 AND base_sku IN ('QGO3319','QGO3327','QXD6927','QXD6957','QDB2519','QXD6809')",
+   "note": "Explicit R9 yes to base glitter and two tampo passes under feet on QGO3319/QGO3327 and molded-in color on dress bottoms on QXD6927/QXD6957. Explicit no to removal of visible metallic gold and changing Bambi head/body color. Precedents only; cost not extrapolated."
+  },
+  {
+   "kind": "photo",
+   "ref": "photo_sku_year season 2026 QXD6806, QXD6666, QXI1616",
+   "note": "Model cues point to tentacle undersides, cuff seams and soft belly shading to inspect for non-visible passes; actual visibility and pass assignments are unverified. This is not evidence to remove any visible detail."
+  }
+ ],
+ "why_non_obvious": "R9 tells us which changes KC has accepted, not which ornaments to inspect. Here both groups are at Mona with the same 1.55-cent rate; roughly 32 of the 35 extra 2026 steps are plate/clamp mask or tampo passes, not extra freehand passes, at nearly identical assembly minutes proxy (13.0 vs 13.2 assembly steps). This is a same-vendor design comparison, not a Sri Lanka\u2013Thailand reslice, and must not be added to that sourcing gap.",
+ "confounders": [
+  "This is the full historical difference, not a recoverable amount or a per-SKU cap; product photos and the technique log do not locate passes by surface. R9 quotes prove feasibility on other designs, not on these 13.",
+  "2026 high vs peer: 9.2 vs 8.1 molded parts, 1.57 vs 1.50 oz, 31.7 vs 14.1 cubic inches, and $13.59 vs $12.08 wholesale per unit. IP, form mix, size and exact retail price could explain some cost/sales difference.",
+  "QXI1553 and QXR8333 explain 30% of the 2026 decoration gap, with QXR8333 the only series SKU in the high group (13% of booked units). Do not treat visible feathers, letters or uniforms as eligible for removal.",
+  "2026 sell-through is partial through 10/24. 2025 Q4 alone reverses despite the full-season gap, and 3 of 19 lower-step comparators lack sell-through. The observations are not causal."
+ ],
+ "confidence": "low",
+ "owner_role": "art_director",
+ "story_note": "",
+ "licensed_note": "Allow licensor style-guide review and sample-approval lead time before final design approval. Keep all properties and series; protect faces, story colors, lettering, logos, and uniform markings.",
+ "kpi_basis": "tracker COS ex-tariff",
+ "act_year": 2028,
+ "verify_check": "Get a paired, same-quantity Mona quote and sample on 2028 equivalents of QXD6806 (Ursula), QXD6666 (Judy Hopps) and QXI1616 (Shark Week). KC marks the concealed surfaces on the part-by-part spray/tampo map; the supplier shows which passes and mask tools actually disappear. If the signed samples retain the likeness and display finish, use only the quoted differences to size the eligible 2028 concepts.",
+ "analyst_model": "gpt-6.2-sol"
+}
